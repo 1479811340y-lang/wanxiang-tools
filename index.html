@@ -1,1 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="免费在线万能工具箱，提供图片处理、二维码、文字处理和生活计算工具。">
+<title>万能工具箱 - 免费在线实用工具</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f7fb;color:#263247;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:linear-gradient(135deg,#4267ed,#7655dc);color:white;padding:32px 20px;text-align:center}
+header h1{font-size:28px;margin:0 0 10px}
+header p{font-size:14px;opacity:.9}
+main{max-width:900px;margin:25px auto;padding:0 15px}
+.search{width:100%;padding:15px;border:1px solid #ddd;border-radius:12px;font-size:16px;margin-bottom:22px}
+h2{font-size:19px;margin:25px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.card{background:white;border-radius:14px;padding:18px 12px;text-align:center;box-shadow:0 3px 14px #1725540c;cursor:pointer}
+.card span{font-size:27px}
+.card b{display:block;margin-top:9px;font-size:14px}
+.card small{color:#8791a3}
+.panel{display:none;background:white;border-radius:15px;padding:20px;margin-top:22px;box-shadow:0 3px 14px #17255410}
+.panel.active{display:block}
+button{background:#5269e9;color:white;border:0;border-radius:9px;padding:11px 17px;margin:7px 3px;cursor:pointer;font-size:14px}
+input,textarea,select{max-width:100%;padding:11px;border:1px solid #ddd;border-radius:8px;font-size:15px;margin:7px 0}
+textarea{width:100%;min-height:110px}
+.result{padding:12px;background:#f2f5ff;border-radius:9px;margin-top:12px;overflow-wrap:anywhere}
+.back{background:#64748b}
+footer{text-align:center;color:#929aaa;padding:30px;font-size:12px}
+canvas{max-width:100%;height:auto}
+@media(min-width:600px){.grid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header>
+<h1>🧰 万能工具箱</h1>
+<p>简单 · 免费 · 实用 · 无需注册</p>
+</header>
+<main>
+<input class="search" id="search" placeholder="🔍 搜索你需要的工具..." oninput="filterTools()">
 
+<h2>🖼️ 图片工具</h2>
+<div class="grid">
+<div class="card" data-name="图片压缩" onclick="openTool('compress')"><span>📸</span><b>图片压缩</b><small>缩小图片体积</small></div>
+<div class="card" data-name="图片格式转换" onclick="openTool('convert')"><span>🔄</span><b>图片格式转换</b><small>JPG / PNG / WEBP</small></div>
+<div class="card" data-name="图片尺寸调整" onclick="openTool('resize')"><span>📐</span><b>图片尺寸调整</b><small>调整宽度和高度</small></div>
+<div class="card" data-name="图片去水印" onclick="openTool('watermark')"><span>🧽</span><b>图片修复</b><small>处理有权修改的图片</small></div>
+</div>
+
+<h2>📄 PDF 工具</h2>
+<div class="grid">
+<div class="card" data-name="PDF工具" onclick="openTool('pdf')"><span>📕</span><b>PDF工具</b><small>选择PDF文件</small></div>
+</div>
+
+<h2>✍️ 文字工具</h2>
+<div class="grid">
+<div class="card" data-name="字数统计" onclick="openTool('count')"><span>📝</span><b>字数统计</b><small>统计文字数量</small></div>
+<div class="card" data-name="文本对比" onclick="openTool('compare')"><span>🔍</span><b>文本对比</b><small>比较两段文字</small></div>
+</div>
+
+<h2>🔳 其他工具</h2>
+<div class="grid">
+<div class="card" data-name="二维码生成" onclick="openTool('qr')"><span>🔳</span><b>二维码生成</b><small>文字网址转二维码</small></div>
+<div class="card" data-name="日期计算" onclick="openTool('date')"><span>📅</span><b>日期计算</b><small>计算两个日期相差天数</small></div>
+</div>
+
+<section class="panel" id="panel">
+<button class="back" onclick="closeTool()">← 返回工具箱</button>
+<h2 id="toolTitle">工具</h2>
+<div id="toolBody"></div>
+</section>
+</main>
+<footer>万能工具箱 © 2026 · 免费在线实用工具</footer>
+
+<script>
+const panel=document.getElementById('panel');
+const body=document.getElementById('toolBody');
+const title=document.getElementById('toolTitle');
+
+function openTool(type){
+panel.classList.add('active');
+body.innerHTML='';
+const tools={
+compress:['图片压缩',`<input type="file" id="file" accept="image/*"><br><label>压缩质量 <input id="quality" type="range" min="10" max="100" value="70"></label><br><button onclick="imageProcess('compress')">开始压缩</button><div id="result" class="result"></div>`],
+convert:['图片格式转换',`<input type="file" id="file" accept="image/*"><br><select id="format"><option value="image/jpeg">JPG</option><option value="image/png">PNG</option><option value="image/webp">WEBP</option></select><button onclick="imageProcess('convert')">转换格式</button><div id="result" class="result"></div>`],
+resize:['图片尺寸调整',`<input type="file" id="file" accept="image/*"><br>宽度 <input id="width" type="number" placeholder="宽度"><br>高度 <input id="height" type="number" placeholder="高度"><br><button onclick="imageProcess('resize')">调整尺寸</button><div id="result" class="result"></div>`],
+watermark:['图片修复',`<p>上传自己拥有版权或修改授权的图片。</p><input type="file" id="file" accept="image/*"><br><p>提示：当前版本提供图片处理入口，尚未集成AI水印修复。</p>`],
+pdf:['PDF工具',`<p>PDF合并、拆分和压缩功能将在后续版本开发。</p><p>目前尚未开放文件处理。</p>`],
+count:['字数统计',`<textarea id="text" placeholder="请输入或粘贴文字..." oninput="countText()"></textarea><div id="result" class="result">等待输入...</div>`],
+compare:['文本对比',`<textarea id="text1" placeholder="第一段文字"></textarea><textarea id="text2" placeholder="第二段文字"></textarea><button onclick="compareText()">开始对比</button><div id="result" class="result"></div>`],
+qr:['二维码生成',`<input id="qrtext" placeholder="输入文字或网址"><br><button onclick="makeQR()">生成二维码</button><div id="result" class="result"></div>`],
+date:['日期计算',`<p>开始日期</p><input type="date" id="date1"><p>结束日期</p><input type="date" id="date2"><button onclick="calcDate()">计算天数</button><div id="result" class="result"></div>`]
+};
+title.textContent=tools[type][0];
+body.innerHTML=tools[type][1];
+panel.scrollIntoView({behavior:'smooth'});
+}
+
+function closeTool(){panel.classList.remove('active')}
+
+function filterTools(){
+let q=document.getElementById('search').value.toLowerCase();
+document.querySelectorAll('.card').forEach(c=>{
+c.style.display=c.dataset.name.toLowerCase().includes(q)?'block':'none';
+});
+}
+
+function imageProcess(mode){
+let f=document.getElementById('file').files[0];
+if(!f)return alert('请先选择图片');
+let img=new Image();
+let url=URL.createObjectURL(f);
+img.onload=()=>{
+let w=img.width,h=img.height;
+if(mode==='resize'){
+w=Number(document.getElementById('width').value)||w;
+h=Number(document.getElementById('height').value)||h;
+}
+let c=document.createElement('canvas');
+c.width=w;c.height=h;
+c.getContext('2d').drawImage(img,0,0,w,h);
+let format=mode==='convert'?document.getElementById('format').value:'image/jpeg';
+let quality=mode==='compress'?Number(document.getElementById('quality').value)/100:.85;
+c.toBlob(blob=>{
+let out=URL.createObjectURL(blob);
+document.getElementById('result').innerHTML=
+`处理完成！<p>原文件：${(f.size/1024).toFixed(1)} KB</p><p>新文件：${(blob.size/1024).toFixed(1)} KB</p><a href="${out}" download="toolbox-image.${format.split('/')[1]}">下载处理后的图片</a>`;
+URL.revokeObjectURL(url);
+},format,quality);
+};
+img.src=url;
+}
+
+function countText(){
+let t=document.getElementById('text').value;
+document.getElementById('result').innerHTML=
+`总字符：${t.length}<br>不含空格：${t.replace(/\s/g,'').length}<br>中文字数：${(t.match(/[\u4e00-\u9fff]/g)||[]).length}<br>单词数：${(t.trim().match(/\b[\w'-]+\b/g)||[]).length}`;
+}
+
+function compareText(){
+let a=document.getElementById('text1').value;
+let b=document.getElementById('text2').value;
+document.getElementById('result').textContent=
+a===b?'两段文字完全相同。':'两段文字不同。第一段 '+a.length+' 个字符，第二段 '+b.length+' 个字符。';
+}
+
+function makeQR(){
+let t=document.getElementById('qrtext').value;
+if(!t)return alert('请输入内容');
+let url='https://quickchart.io/qr?size=220&text='+encodeURIComponent(t);
+document.getElementById('result').innerHTML=`<img src="${url}" alt="二维码"><br><a href="${url}" target="_blank">打开二维码图片</a>`;
+}
+
+function calcDate(){
+let a=new Date(document.getElementById('date1').value);
+let b=new Date(document.getElementById('date2').value);
+if(isNaN(a)||isNaN(b))return alert('请选择两个日期');
+document.getElementById('result').textContent='相差 '+Math.abs(Math.round((b-a)/86400000))+' 天';
+}
+</script>
+</body>
+</html>
