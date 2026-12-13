@@ -15,8 +15,9 @@ jobs:
           channel: stable
           cache: true
       - name: 生成 Flutter iOS 原生工程
-        working-directory: qingzhou-flutter
-        run: flutter create --platforms=ios --org com.qingzhou .
+        run: |
+          flutter create --platforms=ios --org com.qingzhou --project-name qingzhou "$RUNNER_TEMP/qingzhou_scaffold"
+          cp -R "$RUNNER_TEMP/qingzhou_scaffold/ios" qingzhou-flutter/ios
       - name: 获取依赖
         working-directory: qingzhou-flutter
         run: flutter pub get
