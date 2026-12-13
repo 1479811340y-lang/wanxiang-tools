@@ -1,0 +1,34 @@
+name: QingZhou
+options:
+  bundleIdPrefix: com.qingzhou
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  QingZhou:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.qingzhou.ios
+        INFOPLIST_KEY_CFBundleDisplayName: 轻舟
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        SWIFT_VERSION: 5.0
+        CODE_SIGN_ENTITLEMENTS: App/QingZhou.entitlements
+    dependencies:
+      - target: QingZhouTunnel
+        embed: true
+  QingZhouTunnel:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Tunnel
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.qingzhou.ios.tunnel
+        INFOPLIST_KEY_CFBundleDisplayName: 轻舟网络扩展
+        INFOPLIST_KEY_NSExtension_NSExtensionPointIdentifier: com.apple.networkextension.packet-tunnel
+        INFOPLIST_KEY_NSExtension_NSExtensionPrincipalClass: "$(PRODUCT_MODULE_NAME).PacketTunnelProvider"
+        SWIFT_VERSION: 5.0
+        CODE_SIGN_ENTITLEMENTS: Tunnel/Tunnel.entitlements
