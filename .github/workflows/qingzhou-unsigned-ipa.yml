@@ -32,15 +32,17 @@ jobs:
       - name: 添加 Packet Tunnel 扩展
         working-directory: qingzhou-flutter
         run: dart run sing_box:setup_ios --bundle-id com.qingzhou.ios --app-group group.com.qingzhou.ios --target PacketTunnel
-      - name: 编译 iOS App（不签名）
+      - name: 编译 iOS App（强制关闭签名）
         working-directory: qingzhou-flutter
-        run: flutter build ios --release --no-codesign
+        run: |
+          xcodebuild -resolvePackageDependencies -workspace ios/Runner.xcworkspace -scheme Runner
+          xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build/ios/derived CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY='' build
       - name: 打包 IPA
         working-directory: qingzhou-flutter
         run: |
-          test -d build/ios/iphoneos/Runner.app
+          test -d build/ios/derived/Build/Products/Release-iphoneos/Runner.app
           mkdir -p build/ipa/Payload
-          cp -R build/ios/iphoneos/Runner.app build/ipa/Payload/
+          cp -R build/ios/derived/Build/Products/Release-iphoneos/Runner.app build/ipa/Payload/
           cd build/ipa
           /usr/bin/zip -qry "$GITHUB_WORKSPACE/轻舟-iOS-未签名.ipa" Payload
           test -s "$GITHUB_WORKSPACE/轻舟-iOS-未签名.ipa"
