@@ -1,4 +1,4 @@
-name: 轻舟 iOS 未签名 IPA
+name: 轻舟 iOS IPA
 on:
   workflow_dispatch:
   push:
@@ -17,13 +17,18 @@ jobs:
       - name: 生成 Flutter iOS 原生工程
         run: |
           flutter create --platforms=ios --org com.qingzhou --project-name qingzhou "$RUNNER_TEMP/qingzhou_scaffold"
-          cp -R "$RUNNER_TEMP/qingzhou_scaffold/ios" qingzhou-flutter/ios
+          mkdir -p qingzhou-flutter/ios
+          cp -R "$RUNNER_TEMP/qingzhou_scaffold/ios/." qingzhou-flutter/ios/
       - name: 获取依赖
         working-directory: qingzhou-flutter
         run: flutter pub get
-      - name: 生成 iOS 工程配置
+      - name: 生成 iOS 工程配置（不签名）
         working-directory: qingzhou-flutter
-        run: flutter build ios --config-only
+        run: flutter build ios --config-only --no-codesign
+      - name: 配置应用标识
+        working-directory: qingzhou-flutter
+        run: |
+          sed -i '' 's/com\.qingzhou\.qingzhou/com.qingzhou.ios/g' ios/Runner.xcodeproj/project.pbxproj
       - name: 添加 Packet Tunnel 扩展
         working-directory: qingzhou-flutter
         run: |
@@ -34,15 +39,17 @@ jobs:
       - name: 编译 iOS App（不签名）
         working-directory: qingzhou-flutter
         run: flutter build ios --release --no-codesign
-      - name: 打包未签名 IPA
+      - name: 打包 IPA
         working-directory: qingzhou-flutter
         run: |
+          test -d build/ios/iphoneos/Runner.app
           mkdir -p build/ipa/Payload
           cp -R build/ios/iphoneos/Runner.app build/ipa/Payload/
           cd build/ipa
-          /usr/bin/zip -qry ../../轻舟-iOS-未签名.ipa Payload
+          /usr/bin/zip -qry "$GITHUB_WORKSPACE/轻舟-iOS-未签名.ipa" Payload
+          test -s "$GITHUB_WORKSPACE/轻舟-iOS-未签名.ipa"
       - uses: actions/upload-artifact@v4
         with:
           name: QingZhou-Unsigned-IPA
-          path: qingzhou-flutter/轻舟-iOS-未签名.ipa
+          path: 轻舟-iOS-未签名.ipa
           if-no-files-found: error
