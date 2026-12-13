@@ -31,11 +31,7 @@ jobs:
           sed -i '' 's/com\.qingzhou\.qingzhou/com.qingzhou.ios/g' ios/Runner.xcodeproj/project.pbxproj
       - name: 添加 Packet Tunnel 扩展
         working-directory: qingzhou-flutter
-        run: |
-          ruby ios/.symlinks/plugins/sing_box/ios/scripts/add_packet_tunnel.rb \
-            --bundle-id com.qingzhou.ios \
-            --app-group group.com.qingzhou.ios \
-            --target PacketTunnel
+        run: dart run sing_box:setup_ios --bundle-id com.qingzhou.ios --app-group group.com.qingzhou.ios --target PacketTunnel
       - name: 编译 iOS App（不签名）
         working-directory: qingzhou-flutter
         run: flutter build ios --release --no-codesign
