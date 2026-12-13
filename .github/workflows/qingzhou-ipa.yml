@@ -1,0 +1,57 @@
+name: 轻舟 iOS IPA
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: 安装 XcodeGen
+        run: brew install xcodegen
+      - name: 生成 Xcode 工程
+        working-directory: qingzhou-ios
+        run: xcodegen generate
+      - name: 导入签名证书和描述文件
+        env:
+          P12_BASE64: ${{ secrets.IOS_CERTIFICATE_BASE64 }}
+          P12_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+          APP_PROFILE: ${{ secrets.IOS_APP_PROFILE_BASE64 }}
+          TUNNEL_PROFILE: ${{ secrets.IOS_TUNNEL_PROFILE_BASE64 }}
+        run: |
+          test -n "$P12_BASE64" && test -n "$APP_PROFILE" && test -n "$TUNNEL_PROFILE"
+          KEYCHAIN_PATH="$RUNNER_TEMP/qingzhou.keychain-db"
+          security create-keychain -p buildpass "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+          security unlock-keychain -p buildpass "$KEYCHAIN_PATH"
+          echo "$P12_BASE64" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security import "$RUNNER_TEMP/cert.p12" -P "$P12_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+          security list-keychains -d user -s "$KEYCHAIN_PATH"
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          echo "$APP_PROFILE" | base64 --decode > "$RUNNER_TEMP/app.mobileprovision"
+          echo "$TUNNEL_PROFILE" | base64 --decode > "$RUNNER_TEMP/tunnel.mobileprovision"
+          APP_UUID=$(/usr/libexec/PlistBuddy -c 'Print UUID' /dev/stdin < <(security cms -D -i "$RUNNER_TEMP/app.mobileprovision"))
+          TUNNEL_UUID=$(/usr/libexec/PlistBuddy -c 'Print UUID' /dev/stdin < <(security cms -D -i "$RUNNER_TEMP/tunnel.mobileprovision"))
+          APP_NAME=$(/usr/libexec/PlistBuddy -c 'Print Name' /dev/stdin < <(security cms -D -i "$RUNNER_TEMP/app.mobileprovision"))
+          TUNNEL_NAME=$(/usr/libexec/PlistBuddy -c 'Print Name' /dev/stdin < <(security cms -D -i "$RUNNER_TEMP/tunnel.mobileprovision"))
+          cp "$RUNNER_TEMP/app.mobileprovision" "$HOME/Library/MobileDevice/Provisioning Profiles/$APP_UUID.mobileprovision"
+          cp "$RUNNER_TEMP/tunnel.mobileprovision" "$HOME/Library/MobileDevice/Provisioning Profiles/$TUNNEL_UUID.mobileprovision"
+          echo "APP_PROFILE_NAME=$APP_NAME" >> "$GITHUB_ENV"
+          echo "TUNNEL_PROFILE_NAME=$TUNNEL_NAME" >> "$GITHUB_ENV"
+      - name: Archive and export IPA
+        working-directory: qingzhou-ios
+        env:
+          TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
+        run: |
+          xcodebuild -project QingZhou.xcodeproj -scheme QingZhou -configuration Release -sdk iphoneos -archivePath "$RUNNER_TEMP/QingZhou.xcarchive" archive DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Manual
+          /usr/libexec/PlistBuddy -c 'Add :method string ad-hoc' "$RUNNER_TEMP/ExportOptions.plist"
+          /usr/libexec/PlistBuddy -c "Add :teamID string $TEAM_ID" "$RUNNER_TEMP/ExportOptions.plist"
+          /usr/libexec/PlistBuddy -c 'Add :signingStyle string manual' "$RUNNER_TEMP/ExportOptions.plist"
+          /usr/libexec/PlistBuddy -c 'Add :provisioningProfiles dict' "$RUNNER_TEMP/ExportOptions.plist"
+          /usr/libexec/PlistBuddy -c "Add :provisioningProfiles:com.qingzhou.ios string $APP_PROFILE_NAME" "$RUNNER_TEMP/ExportOptions.plist"
+          /usr/libexec/PlistBuddy -c "Add :provisioningProfiles:com.qingzhou.ios.tunnel string $TUNNEL_PROFILE_NAME" "$RUNNER_TEMP/ExportOptions.plist"
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/QingZhou.xcarchive" -exportPath "$RUNNER_TEMP/export" -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: QingZhou-IPA
+          path: ${{ runner.temp }}/export/*.ipa
+          if-no-files-found: error
