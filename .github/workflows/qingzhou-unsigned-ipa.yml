@@ -1,0 +1,44 @@
+name: 轻舟 iOS 未签名 IPA
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'qingzhou-flutter/**'
+      - '.github/workflows/qingzhou-unsigned-ipa.yml'
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: 获取依赖
+        working-directory: qingzhou-flutter
+        run: flutter pub get
+      - name: 生成 iOS 工程配置
+        working-directory: qingzhou-flutter
+        run: flutter build ios --config-only
+      - name: 添加 Packet Tunnel 扩展
+        working-directory: qingzhou-flutter
+        run: |
+          ruby ios/.symlinks/plugins/sing_box/ios/scripts/add_packet_tunnel.rb \
+            --bundle-id com.qingzhou.ios \
+            --app-group group.com.qingzhou.ios \
+            --target PacketTunnel
+      - name: 编译 iOS App（不签名）
+        working-directory: qingzhou-flutter
+        run: flutter build ios --release --no-codesign
+      - name: 打包未签名 IPA
+        working-directory: qingzhou-flutter
+        run: |
+          mkdir -p build/ipa/Payload
+          cp -R build/ios/iphoneos/Runner.app build/ipa/Payload/
+          cd build/ipa
+          /usr/bin/zip -qry ../../轻舟-iOS-未签名.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: QingZhou-Unsigned-IPA
+          path: qingzhou-flutter/轻舟-iOS-未签名.ipa
+          if-no-files-found: error
