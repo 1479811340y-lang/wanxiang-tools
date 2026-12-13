@@ -178,7 +178,7 @@ class _HomePageState extends State<HomePage> {
       )),
     ]))),
     const SizedBox(height: 14),
-    Card(child: ListTile(leading: const Icon(CupertinoIcons.server_rack),
+    Card(child: ListTile(leading: const Icon(Icons.dns),
       title: const Text('当前节点'), subtitle: Text(_selectedName()),
       trailing: TextButton(onPressed: () => setState(() => tab = 1), child: const Text('选择')))),
     const SizedBox(height: 8),
