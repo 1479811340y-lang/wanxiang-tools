@@ -9,3 +9,5 @@
   for = "/xianbao/*"
   [headers.values]
     Cache-Control = "public, max-age=60"
+
+# Independent xianbao page is published at /xianbao/.
