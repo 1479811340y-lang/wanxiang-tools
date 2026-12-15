@@ -24,8 +24,14 @@ jobs:
           gradle-version: '8.9'
       - name: 安装 Android SDK 组件
         run: |
-          yes | sdkmanager --licenses
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT}}"
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          if [ -z "$SDKMANAGER" ]; then
+            echo "找不到 Android SDK sdkmanager：$SDK_ROOT"
+            exit 1
+          fi
+          yes | "$SDKMANAGER" --licenses || true
+          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
       - name: 构建 APK
         working-directory: android-game-assistant
         run: gradle assembleDebug
