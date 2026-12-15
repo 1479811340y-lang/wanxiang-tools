@@ -129,7 +129,7 @@ function saveCurrentRecord(){
  const item={id:editingRecordId||('r'+Date.now()+Math.random().toString(16).slice(2,6)),type,name,data:Object.fromEntries(Object.entries(formData).filter(([k])=>k.startsWith(type+'_'))),updatedAt:new Date().toLocaleString()};
  const idx=savedRecords.findIndex(x=>x.id===item.id);
  if(idx>=0)savedRecords[idx]=item;else savedRecords.unshift(item);
- editingRecordId=null;persistRecords();alert('已保存：'+name);
+ editingRecordId=item.id;persistRecords();alert('已保存：'+name);
 }
 function renderRecords(){
  const el=document.getElementById('records-list');if(!el)return;
