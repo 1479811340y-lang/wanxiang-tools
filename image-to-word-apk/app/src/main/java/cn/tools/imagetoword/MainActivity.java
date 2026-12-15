@@ -144,9 +144,9 @@ public class MainActivity extends Activity {
         StringBuilder out=new StringBuilder();
         for(ArrayList<Item> row:rows){
             Collections.sort(row,(a,b)->Integer.compare(a.box.left,b.box.left));
-            if(out.length()>0)out.append('\\n');
+            if(out.length()>0)out.append('\n');
             for(int i=0;i<row.size();i++){
-                if(i>0)out.append(row.size()>1?"\\t":"");
+                if(i>0)out.append(row.size()>1?"\t":"");
                 out.append(row.get(i).value);
             }
         }
@@ -163,25 +163,25 @@ public class MainActivity extends Activity {
     private String esc(String s){return s.replace("&","&amp;").replace("<","&lt;").replace(">","&gt;").replace("\"","&quot;").replace("'","&apos;");}
     private byte[] makeDocx(String content,int mode)throws Exception{
         StringBuilder body=new StringBuilder();
-        String[] lines=content.split("\\r?\\n",-1);
+        String[] lines=content.split("\\r?\n",-1);
         boolean clean=(mode==1);
         boolean first=true;
         int i=0;
         while(i<lines.length){
             String t=lines[i].trim();
-            if(t.contains("\\t")){
+            if(t.contains("\t")){
                 ArrayList<String[]> tableRows=new ArrayList<>();
                 int cols=1;
-                while(i<lines.length && lines[i].contains("\\t")){
-                    String[] cells=lines[i].split("\\t",-1);
+                while(i<lines.length && lines[i].contains("\t")){
+                    String[] cells=lines[i].split("\t",-1);
                     tableRows.add(cells); cols=Math.max(cols,cells.length); i++;
                 }
-                body.append("<w:tbl><w:tblPr><w:tblBorders><w:top w:val=\\"single\\" w:sz=\\"6\\"/><w:left w:val=\\"single\\" w:sz=\\"6\\"/><w:bottom w:val=\\"single\\" w:sz=\\"6\\"/><w:right w:val=\\"single\\" w:sz=\\"6\\"/><w:insideH w:val=\\"single\\" w:sz=\\"6\\"/><w:insideV w:val=\\"single\\" w:sz=\\"6\\"/></w:tblBorders></w:tblPr>");
+                body.append("<w:tbl><w:tblPr><w:tblBorders><w:top w:val=\"single\" w:sz=\"6\"/><w:left w:val=\"single\" w:sz=\"6\"/><w:bottom w:val=\"single\" w:sz=\"6\"/><w:right w:val=\"single\" w:sz=\"6\"/><w:insideH w:val=\"single\" w:sz=\"6\"/><w:insideV w:val=\"single\" w:sz=\"6\"/></w:tblBorders></w:tblPr>");
                 for(String[] cells:tableRows){
                     body.append("<w:tr>");
                     for(int c=0;c<cols;c++){
                         String value=c<cells.length?cells[c]:"";
-                        body.append("<w:tc><w:tcPr><w:tcW w:w=\\"2400\\" w:type=\\"dxa\\"/></w:tcPr><w:p><w:r><w:rPr><w:rFonts w:eastAsia=\\"宋体\\"/><w:sz w:val=\\"20\\"/></w:rPr><w:t xml:space=\\"preserve\\">").append(esc(value)).append("</w:t></w:r></w:p></w:tc>");
+                        body.append("<w:tc><w:tcPr><w:tcW w:w=\"2400\" w:type=\"dxa\"/></w:tcPr><w:p><w:r><w:rPr><w:rFonts w:eastAsia=\"宋体\"/><w:sz w:val=\"20\"/></w:rPr><w:t xml:space=\"preserve\">").append(esc(value)).append("</w:t></w:r></w:p></w:tc>");
                     }
                     body.append("</w:tr>");
                 }
@@ -192,10 +192,10 @@ public class MainActivity extends Activity {
             int after=clean?(t.isEmpty()?80:160):100;
             int size=heading?32:22;
             String bold=heading?"<w:b/>":"";
-            String align=heading?"<w:jc w:val=\\"center\\"/>":"";
-            body.append("<w:p><w:pPr><w:spacing w:after=\\"").append(after).append("\\" w:line=\\"360\\" w:lineRule=\\"auto\\"/>")
-                .append(align).append("</w:pPr><w:r><w:rPr><w:rFonts w:eastAsia=\\"宋体\\"/><w:sz w:val=\\"").append(size).append("\\"/>").append(bold)
-                .append("</w:rPr><w:t xml:space=\\"preserve\\">").append(esc(lines[i])).append("</w:t></w:r></w:p>");
+            String align=heading?"<w:jc w:val=\"center\"/>":"";
+            body.append("<w:p><w:pPr><w:spacing w:after=\"").append(after).append("\" w:line=\"360\" w:lineRule=\"auto\"/>")
+                .append(align).append("</w:pPr><w:r><w:rPr><w:rFonts w:eastAsia=\"宋体\"/><w:sz w:val=\"").append(size).append("\"/>").append(bold)
+                .append("</w:rPr><w:t xml:space=\"preserve\">").append(esc(lines[i])).append("</w:t></w:r></w:p>");
             if(!t.isEmpty()) first=false;
             i++;
         }
