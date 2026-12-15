@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>涟水县2027年度城市体检调查填报系统</title>
+<script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+<style>
+:root{--primary:#1a56db;--bg:#f3f4f6;--card:#fff;--border:#d1d5db}
+*{box-sizing:border-box;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+body{margin:0;background:var(--bg);color:#1f2937;padding-bottom:80px}
+header{background:var(--primary);color:#fff;padding:14px 16px;position:sticky;top:0;z-index:100;box-shadow:0 2px 6px #0002}
+header h1{margin:0;font-size:17px;text-align:center}
+.tabs{display:flex;background:#fff;border-bottom:1px solid var(--border);position:sticky;top:48px;z-index:99}
+.tab{flex:1;text-align:center;padding:12px 6px;font-size:14px;font-weight:600;color:#4b5563;cursor:pointer;border-bottom:3px solid transparent}
+.tab.active{color:var(--primary);border-bottom-color:var(--primary);background:#eff6ff}
+.container{max-width:800px;margin:0 auto;padding:12px}
+.section-card{background:var(--card);border-radius:10px;padding:14px;margin-bottom:14px;box-shadow:0 1px 3px #0001}
+.section-title{font-size:15px;font-weight:700;color:var(--primary);border-left:4px solid var(--primary);padding-left:8px;margin:0 0 12px}
+.sub-title{font-size:14px;font-weight:600;background:#f8fafc;padding:6px 10px;border-radius:6px;margin:12px 0 8px;color:#334155;border:1px solid #e2e8f0}
+.form-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px;align-items:center}
+.form-group{flex:1;min-width:140px}
+.form-group label{display:block;font-size:12px;color:#4b5563;margin-bottom:4px;font-weight:500}
+input[type=text],input[type=number],textarea{width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-size:14px;background:#fff}
+input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 2px #1a56db26}
+.check-group{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.check-item{display:inline-flex;align-items:center;gap:5px;background:#f9fafb;border:1px solid #e5e7eb;padding:6px 10px;border-radius:6px;font-size:13px;cursor:pointer;user-select:none}
+.check-item input{width:16px;height:16px;accent-color:var(--primary);margin:0}
+.issue-item{border-bottom:1px dashed #e5e7eb;padding:10px 0}
+.issue-item:last-child{border-bottom:none}
+.issue-name{font-size:14px;font-weight:600;margin-bottom:6px;color:#111827}
+.inline-inputs{display:flex;gap:8px}
+.inline-inputs input[type=text]{flex:2}
+.inline-inputs input[type=number]{flex:1}
+.bottom-bar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--border);padding:10px 16px;display:flex;gap:10px;z-index:100}
+.btn{flex:1;padding:12px;border:0;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer}
+.btn-clear{background:#fee2e2;color:#b91c1c;flex:.4}
+.btn-export{background:var(--primary);color:#fff}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header><h1>涟水县2027年度城市体检调查填报</h1></header>
+<div class="tabs"><div class="tab active" onclick="switchTab('xq')">住宅小区调查表</div><div class="tab" onclick="switchTab('sq')">社区调查表</div></div>
+<div id="form-xq" class="container">
+<div class="section-card">
+<h2 class="section-title">第一部分 小区基本信息</h2>
+<div class="form-row">
+<div class="form-group"><label>街道</label><input type="text" data-k="xq_street" placeholder="填写街道名称"></div>
+<div class="form-group"><label>社区</label><input type="text" data-k="xq_comm" placeholder="填写社区名称"></div>
+<div class="form-group"><label>小区名称</label><input type="text" data-k="xq_name" placeholder="填写小区名称"></div>
+</div>
+<div class="form-group"><label>小区类型</label><div class="check-group" data-radio="xq_type">
+<label class="check-item"><input type="checkbox" value="商品房">商品房</label><label class="check-item"><input type="checkbox" value="保障房">保障房</label><label class="check-item"><input type="checkbox" value="历史文化街区">历史文化街区</label><label class="check-item"><input type="checkbox" value="其他">其他</label></div></div>
+<div class="form-row"><div class="form-group"><label>建成年份（年）</label><input type="number" data-k="xq_year"></div><div class="form-group"><label>物业管理</label><div class="check-group" data-radio="xq_wy"><label class="check-item"><input type="checkbox" value="有">有</label><label class="check-item"><input type="checkbox" value="无">无</label></div></div></div>
+<div class="form-group"><label>改造情况</label><div class="check-group" data-radio="xq_gz"><label class="check-item"><input type="checkbox" value="未开展">未开展</label><label class="check-item"><input type="checkbox" value="进行中">进行中</label><label class="check-item"><input type="checkbox" value="已完成">已完成</label></div></div>
+<div class="form-row"><div class="form-group"><label>总建筑面积（平方米）</label><input type="number" data-k="xq_area"></div><div class="form-group"><label>住宅总套数（套）</label><input type="number" data-k="xq_sets"></div></div>
+<div class="form-row"><div class="form-group"><label>常住人口（人）</label><input type="number" data-k="xq_pop"></div><div class="form-group"><label>60岁及以上人口（人）</label><input type="number" data-k="xq_old"></div></div>
+<div class="form-row"><div class="form-group"><label>住宅总栋数</label><input type="number" data-k="xq_b_all"></div><div class="form-group"><label>1-3层（栋）</label><input type="number" data-k="xq_b_1_3"></div><div class="form-group"><label>4-6层（栋）</label><input type="number" data-k="xq_b_4_6"></div><div class="form-group"><label>7-9层（栋）</label><input type="number" data-k="xq_b_7_9"></div><div class="form-group"><label>10层及以上（栋）</label><input type="number" data-k="xq_b_10"></div></div>
+</div>
+<div class="section-card"><h2 class="section-title">第二部分 住宅安全</h2><div id="xq-sec2-container"></div></div>
+<div class="section-card"><h2 class="section-title">第三部分 住宅使用功能及改造需求</h2><div id="xq-sec3-container"></div></div>
+<div class="section-card"><h2 class="section-title">第四部分 小区停车及充电设施</h2>
+<div class="issue-item"><div class="issue-name">1. 机动车停车</div><div class="form-row"><div class="form-group"><label>缺口（个）</label><input type="number" data-k="xq_p4_1_gap"></div></div><div class="check-group" data-check="xq_p4_1_chk"><label class="check-item"><input type="checkbox" value="占用消防通道">占用消防通道</label><label class="check-item"><input type="checkbox" value="其他">其他</label></div><input type="text" data-k="xq_p4_1_other" placeholder="其他具体说明"></div>
+<div class="issue-item"><div class="issue-name">2. 新能源汽车充电桩</div><div class="form-row"><div class="form-group"><label>缺口（个）</label><input type="number" data-k="xq_p4_2_gap"></div></div><div class="check-group" data-check="xq_p4_2_chk"><label class="check-item"><input type="checkbox" value="安装困难">安装困难</label><label class="check-item"><input type="checkbox" value="使用不便">使用不便</label><label class="check-item"><input type="checkbox" value="运维问题">运维问题</label></div><input type="text" data-k="xq_p4_2_detail" placeholder="具体问题"></div>
+<div class="issue-item"><div class="issue-name">3. 电动自行车集中充电设施</div><label style="font-size:12px;color:#4b5563">缺口或配建情况：</label><div class="check-group" data-check="xq_p4_3_status"><label class="check-item"><input type="checkbox" value="未配建">未配建</label><label class="check-item"><input type="checkbox" value="不足">不足</label><label class="check-item"><input type="checkbox" value="达标">达标</label></div><label style="font-size:12px;color:#4b5563">存在问题：</label><div class="check-group" data-check="xq_p4_3_chk"><label class="check-item"><input type="checkbox" value="飞线充电">飞线充电</label><label class="check-item"><input type="checkbox" value="消防安全管理不到位">消防安全管理不到位</label></div><input type="text" data-k="xq_p4_3_detail" placeholder="具体问题"></div>
+</div></div>
+<div id="form-sq" class="container hidden"><div class="section-card"><h2 class="section-title">第一部分 社区基本信息</h2><div class="form-row"><div class="form-group"><label>街道名称</label><input type="text" data-k="sq_street"></div><div class="form-group"><label>社区名称</label><input type="text" data-k="sq_comm"></div></div><div class="form-row"><div class="form-group"><label>社区面积（公顷）</label><input type="number" data-k="sq_area"></div><div class="form-group"><label>辖区小区数量（个）</label><input type="number" data-k="sq_xq_num"></div></div><div class="form-row"><div class="form-group"><label>覆盖居民人数（人）</label><input type="number" data-k="sq_pop"></div><div class="form-group"><label>覆盖居民户数（户）</label><input type="number" data-k="sq_house"></div></div></div><div id="sq-dynamic-sections"></div></div>
+<div class="bottom-bar"><button class="btn btn-clear" onclick="clearForm()">清空重填</button><button class="btn btn-export" onclick="exportToWord()">导出当前表为 Word (.docx)</button></div>
+<script>
+const XQ_SEC2_DATA=[
+{cat:"结构安全",items:["房屋普查初筛存在结构安全隐患","砖墙缺棱掉角、开裂或灰缝过大","承重墙违规拆除或开洞","底商、地库违规拆柱","砖混住宅外窗下墙体被违规拆除","违规加建悬挑飘窗"]},
+{cat:"燃气安全",items:["户内燃气橡胶软管老化或破损","使用不合格燃气软管"]},
+{cat:"楼道安全",items:["楼梯踏步破损","楼梯扶手松动或损坏","安全护栏松动、破损或缺失","楼道照明损坏或缺失","通风井道、排烟道堵塞或串味","防火门缺失、损坏或无法关闭","消火栓缺乏维护、老化或损坏","灭火器或防护设施缺失","安全出口指示灯缺失或损坏","消防楼梯、楼道或管道井堆物"]},
+{cat:"围护安全",items:["外墙装饰或保温层开裂、破损、脱落","外墙悬挂设施设置不当、松动或破损","门窗玻璃破损、脱落","屋面排水不畅或漏水","外墙内侧渗漏","地下室渗漏"]}];
+const XQ_SEC3_DATA=[
+{cat:"住宅性能",items:["无独立厨房","无独立卫生间","采光不达标","通风不达标"]},
+{cat:"管线管道",items:["给水管道跑冒滴漏","排水管道老化、破损、渗漏或堵塞","采暖季室温不达标","电力、通信线路老化、破损或裸露","电力、通信线路私拉乱接"]},
+{cat:"入户供水",items:["入户水质检测不达标","居民用水水压不足"]},
+{cat:"适老化改造",items:["多层住宅具备加装条件但尚未装电梯","单元出入口或通道未实施无障碍改造","单元出入口或通道未做防滑处理","楼梯间未沿墙设置扶手","特殊困难老年人家庭未实施适老化改造"]},
+{cat:"节能改造",items:["具备节能改造价值但尚未改造"]},
+{cat:"数字化改造",items:["不具备光纤入户条件","住宅公共区域缺少入侵报警设备","住宅公共区域缺少视频监控设备","高层住宅公共区域缺少烟感报警器","有需求家庭缺少紧急呼叫或监护设备"]}];
+const SQ_SECTIONS_DATA=[
+{part:"第二部分 社区服务设施（既有社区）",items:[
+{no:1,name:"养老服务设施",fields:[{label:"配建情况",checks:["已配建","共享","未配建"],textLabel:"建筑面积(m²)"},{label:"达标情况（人口超5000人配建1处，每百户≥15m²）",checks:["达标","不达标","待核"]},{label:"服务短板",checks:["生活照料","康复护理","助餐助行","上门照护","文化娱乐","其他"],textLabel:"其他短板说明"}]},
+{no:2,name:"婴幼儿照护服务设施",fields:[{label:"配建情况",checks:["已配建","共享","未配建"],textLabel:"建筑面积(m²)"},{label:"达标情况（人口超5000或0-3岁达50人配建1处）",checks:["达标","不达标","待核"]},{label:"存在问题",checks:["早期发展指导不到位","其他"],textLabel:"具体问题"}]},
+{no:3,name:"幼儿园",fields:[{label:"配建及面积（建面≥2200m²，用地≥3500m²）",checks:["已建","未建","达标","不达标"],textLabel:"建筑面积(m²) / 用地面积(m²)"},{label:"存在问题",checks:["普惠性学前教育服务不足","其他"],textLabel:"具体问题"}]},
+{no:4,name:"小学",fields:[{label:"学位缺口",textLabel:"缺少小学学位（个）"}]},
+{no:5,name:"生鲜百货便民网点",fields:[{label:"步行15分钟可达",checks:["便利店","综合超市","菜市场","生鲜超市","均不可达"]},{label:"基本购物需求（综合超市≥300m²或2-3家50-100m²便利店）",checks:["满足","不满足"]}]},
+{no:6,name:"社区医疗及卫生服务站",fields:[{label:"步行15分钟可达",checks:["卫生服务站","门诊部","诊所","医疗延伸点","均不可达"]},{label:"配置及服务（建面≥120m²）",checks:["达标","不达标","未设","预防","医疗","计生","康复","防疫"]}]}]},
+{part:"第三部分 公共活动场地及步行环境（既有社区）",items:[
+{no:7,name:"公共活动场地及公共绿地",fields:[{label:"公共活动场地（人口超5000人至少1处≥150m²）",checks:["达标","不达标","待核"],textLabel:"用地面积合计(m²)"},{label:"公共绿地（人口超5000人至少1片）",checks:["达标","不达标","待核"],textLabel:"用地面积合计(m²)"},{label:"存在问题",checks:["儿童游乐设施不足或破损","老年活动设施不足或破损","体育健身设施不足或破损","无障碍设施不符合要求","场地内私搭乱建","其他"],textLabel:"具体问题"}]},
+{no:8,name:"步行道",fields:[{label:"不达标长度",textLabel:"共（千米）"},{label:"存在问题",checks:["路面破损","宽度不足","雨后积水","照明不足","铺装不防滑","无障碍设施不符合要求","住宅与服务设施之间步行通道不连续"],textLabel:"其他问题"}]}]},
+{part:"第四部分 生活垃圾分类、物业管理及智慧化改造",items:[
+{no:9,name:"生活垃圾分类",fields:[{label:"未实施分类的小区",textLabel:"共（个）"},{label:"存在问题",checks:["未实行垃圾分类制度","投放未落实","收集未落实","运输未落实","处理未落实"],textLabel:"其他问题"}]},
+{no:10,name:"物业管理",fields:[{label:"管理及服务问题",checks:["未实施专业化物业管理","党建引领落实不到位","未按合同维修养护房屋及配套设施设备","居民报修、求助处理不及时","秩序维护不到位","环境卫生服务不到位"],textLabel:"其他问题"}]},
+{no:11,name:"智慧化改造",fields:[{label:"设施问题",checks:["未安装智能信包箱","未安装智能快递柜","智能安防设施及系统不完善"],textLabel:"其他问题"},{label:"平台及服务问题",checks:["智慧社区综合信息平台不完善","公共服务信息化水平不足"],textLabel:"其他问题"}]}]},
+{part:"第五部分 街区公共服务设施（含服务本社区的周边设施）",items:[
+{no:12,name:"中学",fields:[{label:"服务半径（1000米范围内是否全覆盖）",checks:["是","否","待核"],textLabel:"未覆盖原因"},{label:"学校名称及地址（①②③）",textLabel:"依次填写名称及地址"}]},
+{no:13,name:"多功能运动场地",fields:[{label:"配建及规模（街道级3150-5620m²）",checks:["是","否","达标","不达标"],textLabel:"用地面积(m²)"},{label:"设施及布局",checks:["设施完善","设施不完善","布局合理","布局不合理"]},{label:"对外开放",checks:["面向公众开放","未开放","每日开放超12小时","学校错时开放场地","其他符合条件的体育设施"]},{label:"场地名称及地址（①②）",textLabel:"名称及地址"}]},
+{no:14,name:"文化活动中心",fields:[{label:"配建及规模（街道级3000-6000m²）",checks:["是","否","达标","不达标"],textLabel:"建筑面积(m²)"},{label:"功能及布局（服务半径宜≤1000米）",checks:["功能完善","功能不完善","布局合理","布局不合理"]},{label:"设施名称及地址（①②）",textLabel:"名称及地址"}]},
+{no:15,name:"公园绿地活动场地",fields:[{label:"场地①",checks:["公园绿地","绿化活动场地"],textLabel:"名称 / 地址 / 占地面积(m²)"},{label:"场地②",checks:["公园绿地","绿化活动场地"],textLabel:"名称 / 地址 / 占地面积(m²)"},{label:"场地③",checks:["公园绿地","绿化活动场地"],textLabel:"名称 / 地址 / 占地面积(m²)"},{label:"场地④",checks:["公园绿地","绿化活动场地"],textLabel:"名称 / 地址 / 占地面积(m²)"}]}]},
+{part:"第六部分 街区道路及公共空间",items:[
+{no:16,name:"道路无障碍设施",fields:[{label:"主要问题（可多选）",checks:["缺失或破损","缘石坡道","盲道","轮椅坡道","无障碍标识","其他"],textLabel:"其他问题 / 涉及路段或点位"}]},
+{no:17,name:"架空线缆、线杆及标志牌",fields:[{label:"主要问题（可多选）",checks:["废弃线缆或立杆","线杆松动、断裂或歪斜","标志牌立杆损坏","标志文字缺失或不规范","线路乱拉乱接","飞线充电","线缆松垂","箱体损坏","其他"],textLabel:"其他问题 / 涉及路段或点位"}]},
+{no:18,name:"车辆停放",fields:[{label:"主要问题（可多选）",checks:["连续违停机动车超过3辆或非机动车超过10辆","占用绿地或人行道","共享单车停放不便"],textLabel:"其他问题 / 涉及路段或点位"}]},
+{no:19,name:"窨井盖",fields:[{label:"主要问题（可多选）",checks:["缺失","移位","损坏","其他"],textLabel:"其他问题 / 涉及路段或点位"}]},
+{no:20,name:"公共灰空间",fields:[{label:"主要问题（可多选）",checks:["桥下空间","夹缝空间","其他"],textLabel:"主要问题及涉及路段或点位"}]},
+{no:21,name:"严重易涝积水点",fields:[{label:"对生产生活的影响及涉及路段点位",textLabel:"影响描述 / 涉及路段或点位"}]}]},
+{part:"第七部分 街区更新需求",items:[
+{no:22,name:"老旧商业街区",fields:[{label:"调查内容",checks:["单一业态占比≤70%","每50米设有休息设施","出行方便","有地方特色景观","有统一安防监控","有信息发布、导购平台"],textLabel:"沿街店铺(家/百米) / 步行环境 / 名称及具体情况"}]},
+{no:23,name:"老旧厂区",fields:[{label:"调查内容",checks:["业态不符规划","物业管理体系健全","有专业运营团队"],textLabel:"厂房空置率(%) / 容积率 / 经营性业态占比(%) / 名称及具体情况"}]},
+{no:24,name:"老旧生活街区",fields:[{label:"短板及现状",checks:["公共服务","便民商业","活动空间","市政设施","文化特色保护","其他"],textLabel:"老旧闲置建筑(栋) / 近五年人口趋势 / 名称及具体情况"}]},
+{no:25,name:"空置或低效商业、办公楼宇",fields:[{label:"现状指标",checks:["整栋空置","经营功能与规划冲突","未改造节能设施","缺少智慧化管理设施"],textLabel:"建成年份 / 连续空置(个月) / 出租率(%) / 名称及具体情况"}]}]}];
+let currentTab='xq',formData=JSON.parse(localStorage.getItem('ls_2027_survey')||'{}');
+function initRender(){renderXqIssues('xq-sec2-container',XQ_SEC2_DATA,'s2');renderXqIssues('xq-sec3-container',XQ_SEC3_DATA,'s3');renderSqSections();restoreValues();bindEvents()}
+function renderXqIssues(id,list,prefix){document.getElementById(id).innerHTML=list.map((grp,gi)=>'<div class="sub-title">'+grp.cat+'</div>'+grp.items.map((item,ii)=>{let key='xq_'+prefix+'_'+gi+'_'+ii;return '<div class="issue-item"><div class="issue-name">'+item+'</div><div class="inline-inputs"><input type="text" data-k="'+key+'_b" placeholder="涉及楼栋号（如：1#、3#）"><input type="number" data-k="'+key+'_n" placeholder="栋数"></div></div>'}).join('')).join('')}
+function renderSqSections(){document.getElementById('sq-dynamic-sections').innerHTML=SQ_SECTIONS_DATA.map(sec=>'<div class="section-card"><h2 class="section-title">'+sec.part+'</h2>'+sec.items.map(it=>'<div class="issue-item"><div class="issue-name">'+it.no+'. '+it.name+'</div>'+it.fields.map((f,fi)=>{let k='sq_'+it.no+'_'+fi;return '<div style="margin:6px 0"><div style="font-size:12px;color:#4b5563;font-weight:500">'+f.label+'</div>'+(f.checks?'<div class="check-group" data-check="'+k+'_c">'+f.checks.map(c=>'<label class="check-item"><input type="checkbox" value="'+c+'">'+c+'</label>').join('')+'</div>':'')+(f.textLabel?'<input type="text" data-k="'+k+'_t" placeholder="'+f.textLabel+'">':'')+'</div>'}).join('')+'</div>').join('')+'</div>').join('')}
+function bindEvents(){document.querySelectorAll('input[data-k]').forEach(el=>el.addEventListener('input',e=>{formData[e.target.dataset.k]=e.target.value;saveStorage()}));document.querySelectorAll('[data-radio]').forEach(g=>{let k=g.dataset.radio;g.querySelectorAll('input[type=checkbox]').forEach(cb=>cb.addEventListener('change',e=>{if(e.target.checked){g.querySelectorAll('input').forEach(o=>{if(o!==e.target)o.checked=false});formData[k]=e.target.value}else formData[k]='';saveStorage()}))});document.querySelectorAll('[data-check]').forEach(g=>{let k=g.dataset.check;g.querySelectorAll('input[type=checkbox]').forEach(cb=>cb.addEventListener('change',()=>{formData[k]=Array.from(g.querySelectorAll('input:checked')).map(i=>i.value);saveStorage()}))})}
+function restoreValues(){document.querySelectorAll('input[data-k]').forEach(el=>{if(formData[el.dataset.k]!==undefined)el.value=formData[el.dataset.k]});document.querySelectorAll('[data-radio]').forEach(g=>g.querySelectorAll('input').forEach(cb=>cb.checked=cb.value===formData[g.dataset.radio]));document.querySelectorAll('[data-check]').forEach(g=>{let vals=formData[g.dataset.check]||[];g.querySelectorAll('input').forEach(cb=>cb.checked=vals.includes(cb.value))})}
+function saveStorage(){localStorage.setItem('ls_2027_survey',JSON.stringify(formData))}
+function switchTab(t){currentTab=t;document.querySelectorAll('.tab').forEach((e,i)=>e.classList.toggle('active',(i===0&&t==='xq')||(i===1&&t==='sq')));document.getElementById('form-xq').classList.toggle('hidden',t!=='xq');document.getElementById('form-sq').classList.toggle('hidden',t!=='sq')}
+function clearForm(){if(!confirm('确定要清空当前所有已填数据吗？'))return;formData={};localStorage.removeItem('ls_2027_survey');location.reload()}
+function fmtChecks(options,selected){let sel=Array.isArray(selected)?selected:(selected?[selected]:[]);return options.map(o=>(sel.includes(o)?'☑':'☐')+o).join('   ')}
+async function exportToWord(){
+const {Document,Packer,Paragraph,Table,TableRow,TableCell,WidthType,AlignmentType,TextRun}=docx;
+const v=(k,d='____')=>(formData[k]&&String(formData[k]).trim()!==''?formData[k]:d);
+const cell=(txt,o={})=>new TableCell({columnSpan:o.colSpan||1,rowSpan:o.rowSpan||1,width:o.w?{size:o.w,type:WidthType.PERCENTAGE}:undefined,verticalAlign:'center',margins:{top:80,bottom:80,left:100,right:100},children:[new Paragraph({alignment:o.align||AlignmentType.LEFT,children:[new TextRun({text:String(txt),bold:!!o.bold,size:o.size||20,font:'SimSun'})]})]});
+const rows=[];let fileName='';
+if(currentTab==='xq'){
+fileName='涟水县2027年度城市体检住宅小区调查表_'+v('xq_name','未命名小区')+'.docx';
+rows.push(new TableRow({children:[cell('街道：'+v('xq_street')+'      社区：'+v('xq_comm')+'      小区名称：'+v('xq_name'),{colSpan:4})]}));
+rows.push(new TableRow({children:[cell('第一部分  小区基本信息',{colSpan:4,bold:true,align:AlignmentType.CENTER})]}));
+rows.push(new TableRow({children:[cell('小区类型',{w:18,align:AlignmentType.CENTER}),cell(fmtChecks(['商品房','保障房','历史文化街区','其他'],formData.xq_type),{w:42}),cell('建成年份',{w:18,align:AlignmentType.CENTER}),cell(v('xq_year')+' 年',{w:22})]}));
+rows.push(new TableRow({children:[cell('改造情况',{align:AlignmentType.CENTER}),cell(fmtChecks(['未开展','进行中','已完成'],formData.xq_gz)),cell('物业管理',{align:AlignmentType.CENTER}),cell(fmtChecks(['有','无'],formData.xq_wy))]}));
+rows.push(new TableRow({children:[cell('总建筑面积',{align:AlignmentType.CENTER}),cell(v('xq_area')+' 平方米'),cell('住宅总套数',{align:AlignmentType.CENTER}),cell(v('xq_sets')+' 套')]}));
+rows.push(new TableRow({children:[cell('常住人口',{align:AlignmentType.CENTER}),cell(v('xq_pop')+' 人'),cell('60岁及以上人口',{align:AlignmentType.CENTER}),cell(v('xq_old')+' 人')]}));
+rows.push(new TableRow({children:[cell('住宅栋数',{align:AlignmentType.CENTER}),cell('共 '+v('xq_b_all')+' 栋   1-3层 '+v('xq_b_1_3')+' 栋   4-6层 '+v('xq_b_4_6')+' 栋   7-9层 '+v('xq_b_7_9')+' 栋   10层及以上 '+v('xq_b_10')+' 栋',{colSpan:3})]}));
+const append=(title,data,prefix)=>{rows.push(new TableRow({children:[cell(title,{colSpan:4,bold:true,align:AlignmentType.CENTER})]}));rows.push(new TableRow({children:[cell('调查项目',{bold:true,align:AlignmentType.CENTER}),cell('具体问题',{bold:true,align:AlignmentType.CENTER}),cell('涉及楼栋号',{bold:true,align:AlignmentType.CENTER}),cell('栋数',{bold:true,align:AlignmentType.CENTER})]}));data.forEach((g,gi)=>g.items.forEach((item,ii)=>{let k='xq_'+prefix+'_'+gi+'_'+ii;rows.push(new TableRow({children:[...(ii===0?[cell(g.cat,{rowSpan:g.items.length,align:AlignmentType.CENTER})]:[]),cell(item),cell(v(k+'_b','')),cell(v(k+'_n')+' 栋',{align:AlignmentType.RIGHT})]}))}))};
+append('第二部分  住宅安全',XQ_SEC2_DATA,'s2');append('第三部分  住宅使用功能及改造需求',XQ_SEC3_DATA,'s3');
+rows.push(new TableRow({children:[cell('第四部分  小区停车及充电设施',{colSpan:4,bold:true,align:AlignmentType.CENTER})]}));
+rows.push(new TableRow({children:[cell('机动车停车',{align:AlignmentType.CENTER}),cell('缺口 '+v('xq_p4_1_gap')+' 个'),cell(fmtChecks(['占用消防通道','其他'],formData.xq_p4_1_chk)+' '+v('xq_p4_1_other',''),{colSpan:2})]}));
+rows.push(new TableRow({children:[cell('新能源汽车充电桩',{align:AlignmentType.CENTER}),cell('缺口 '+v('xq_p4_2_gap')+' 个'),cell(fmtChecks(['安装困难','使用不便','运维问题'],formData.xq_p4_2_chk)+'\n具体问题：'+v('xq_p4_2_detail',''),{colSpan:2})]}));
+rows.push(new TableRow({children:[cell('电动自行车集中充电设施',{align:AlignmentType.CENTER}),cell(fmtChecks(['未配建','不足','达标'],formData.xq_p4_3_status)),cell(fmtChecks(['飞线充电','消防安全管理不到位'],formData.xq_p4_3_chk)+'\n具体问题：'+v('xq_p4_3_detail',''),{colSpan:2})]}));
+}else{
+fileName='涟水县2027年度城市体检社区调查表_'+v('sq_comm','未命名社区')+'.docx';
+rows.push(new TableRow({children:[cell('街道名称：'+v('sq_street')+'            社区名称：'+v('sq_comm'),{colSpan:4})]}));
+rows.push(new TableRow({children:[cell('第一部分  社区基本信息',{colSpan:4,bold:true,align:AlignmentType.CENTER})]}));
+rows.push(new TableRow({children:[cell('社区面积',{w:20,align:AlignmentType.CENTER}),cell(v('sq_area')+' 公顷',{w:30}),cell('辖区小区数量',{w:20,align:AlignmentType.CENTER}),cell(v('sq_xq_num')+' 个',{w:30})]}));
+rows.push(new TableRow({children:[cell('覆盖居民人数',{align:AlignmentType.CENTER}),cell(v('sq_pop')+' 人'),cell('覆盖居民户数',{align:AlignmentType.CENTER}),cell(v('sq_house')+' 户')]}));
+SQ_SECTIONS_DATA.forEach(sec=>{rows.push(new TableRow({children:[cell(sec.part,{colSpan:4,bold:true,align:AlignmentType.CENTER})]}));rows.push(new TableRow({children:[cell('序号',{w:10,bold:true,align:AlignmentType.CENTER}),cell('指标项',{w:20,bold:true,align:AlignmentType.CENTER}),cell('调查内容',{w:25,bold:true,align:AlignmentType.CENTER}),cell('采集值 / 具体情况',{w:45,bold:true,align:AlignmentType.CENTER})]}));sec.items.forEach(it=>it.fields.forEach((f,fi)=>{let k='sq_'+it.no+'_'+fi,checks=f.checks?fmtChecks(f.checks,formData[k+'_c'])+'  ':'',txt=f.textLabel?f.textLabel+'：'+v(k+'_t') :'';rows.push(new TableRow({children:[...(fi===0?[cell(it.no,{rowSpan:it.fields.length,align:AlignmentType.CENTER}),cell(it.name,{rowSpan:it.fields.length,align:AlignmentType.CENTER})]:[]),cell(f.label),cell(checks+txt)]}))}))})}
+const doc=new Document({sections:[{properties:{page:{margin:{top:720,right:720,bottom:720,left:720}}},children:[new Paragraph({alignment:AlignmentType.CENTER,spacing:{after:200},children:[new TextRun({text:currentTab==='xq'?'涟水县2027年度城市体检住宅小区调查表':'涟水县2027年度城市体检社区调查表',bold:true,size:32,font:'SimHei'})]}),new Table({width:{size:100,type:WidthType.PERCENTAGE},rows})]}]});
+const blob=await Packer.toBlob(doc);
+if(window.AndroidBridge){const reader=new FileReader();reader.onload=()=>AndroidBridge.saveDocx(reader.result.split(',')[1],fileName);reader.readAsDataURL(blob)}else saveAs(blob,fileName);
+}
+initRender();
+</script></body></html>
