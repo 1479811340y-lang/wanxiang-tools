@@ -77,6 +77,16 @@ public class MainActivity extends Activity {
     }
     @Override protected void onActivityResult(int requestCode,int resultCode,Intent data){
         super.onActivityResult(requestCode,resultCode,data);
+        if(requestCode==SAVE_DOCX){
+            if(resultCode==RESULT_OK && data!=null && data.getData()!=null){
+                try(OutputStream out=getContentResolver().openOutputStream(data.getData())){
+                    out.write(makeDocx(editor.getText().toString()));
+                    status.setText("Word 导出成功，已保存到你选择的位置。");
+                    Toast.makeText(this,"Word 导出成功",Toast.LENGTH_LONG).show();
+                }catch(Exception e){ status.setText("保存 Word 失败："+e.getMessage()); }
+            }
+            return;
+        }
         if(resultCode!=RESULT_OK)return;
         if(requestCode==PICK_IMAGE && data!=null) selectedImage=data.getData();
         if(requestCode==TAKE_PHOTO) selectedImage=cameraUri;
@@ -130,5 +140,4 @@ public class MainActivity extends Activity {
     }
     private void put(ZipOutputStream z,String n,String s)throws Exception{z.putNextEntry(new ZipEntry(n));z.write(s.getBytes("UTF-8"));z.closeEntry();}
 
-    @Override protected void onActivityResult(int requestCode,int resultCode,Intent data,boolean unused){ super.onActivityResult(requestCode,resultCode,data); }
 }
