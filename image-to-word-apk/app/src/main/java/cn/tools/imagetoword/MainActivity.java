@@ -109,19 +109,48 @@ public class MainActivity extends Activity {
         try{
             InputImage image=InputImage.fromFilePath(this,selectedImage);
             recognizer.process(image).addOnSuccessListener(result->{
-                StringBuilder out=new StringBuilder();
-                for(Text.TextBlock block:result.getTextBlocks()){
-                    for(Text.Line line:block.getLines()){
-                        if(out.length()>0)out.append('\n');
-                        out.append(line.getText());
-                    }
-                    out.append("\n");
-                }
-                editor.setText(out.toString().trim());
+                editor.setText(buildLayoutText(result));
                 status.setText("识别完成，共识别 "+result.getTextBlocks().size()+" 个文本区域。请校对后导出。");
                 recognizeBtn.setEnabled(true);
             }).addOnFailureListener(e->{status.setText("识别失败："+e.getMessage()); recognizeBtn.setEnabled(true);});
         }catch(Exception e){status.setText("无法读取图片："+e.getMessage()); recognizeBtn.setEnabled(true);}
+    }
+
+    // Rebuild approximate rows from OCR geometry. Items on the same baseline become tab-separated cells.
+    private String buildLayoutText(Text result){
+        class Item { String value; android.graphics.Rect box; Item(String v, android.graphics.Rect b){value=v;box=b;} }
+        ArrayList<Item> items=new ArrayList<>();
+        ArrayList<Integer> heights=new ArrayList<>();
+        for(Text.TextBlock block:result.getTextBlocks()) for(Text.Line line:block.getLines()){
+            android.graphics.Rect b=line.getBoundingBox();
+            if(b!=null){ items.add(new Item(line.getText(),b)); heights.add(Math.max(1,b.height())); }
+        }
+        if(items.isEmpty()) return result.getText();
+        Collections.sort(heights);
+        int tolerance=Math.max(10,heights.get(heights.size()/2)*2/3);
+        Collections.sort(items,(a,b)->Integer.compare(a.box.centerY(),b.box.centerY()));
+        ArrayList<ArrayList<Item>> rows=new ArrayList<>();
+        for(Item item:items){
+            ArrayList<Item> target=null;
+            for(int i=rows.size()-1;i>=0;i--){
+                ArrayList<Item> row=rows.get(i);
+                int cy=row.get(0).box.centerY();
+                if(Math.abs(item.box.centerY()-cy)<=tolerance){target=row;break;}
+                if(item.box.centerY()-cy>tolerance)break;
+            }
+            if(target==null){target=new ArrayList<>();rows.add(target);}
+            target.add(item);
+        }
+        StringBuilder out=new StringBuilder();
+        for(ArrayList<Item> row:rows){
+            Collections.sort(row,(a,b)->Integer.compare(a.box.left,b.box.left));
+            if(out.length()>0)out.append('\\n');
+            for(int i=0;i<row.size();i++){
+                if(i>0)out.append(row.size()>1?"\\t":"");
+                out.append(row.get(i).value);
+            }
+        }
+        return out.toString().trim();
     }
 
     private void saveDocx(){
@@ -137,17 +166,38 @@ public class MainActivity extends Activity {
         String[] lines=content.split("\\r?\\n",-1);
         boolean clean=(mode==1);
         boolean first=true;
-        for(String line:lines){
-            String t=line.trim();
+        int i=0;
+        while(i<lines.length){
+            String t=lines[i].trim();
+            if(t.contains("\\t")){
+                ArrayList<String[]> tableRows=new ArrayList<>();
+                int cols=1;
+                while(i<lines.length && lines[i].contains("\\t")){
+                    String[] cells=lines[i].split("\\t",-1);
+                    tableRows.add(cells); cols=Math.max(cols,cells.length); i++;
+                }
+                body.append("<w:tbl><w:tblPr><w:tblBorders><w:top w:val=\\"single\\" w:sz=\\"6\\"/><w:left w:val=\\"single\\" w:sz=\\"6\\"/><w:bottom w:val=\\"single\\" w:sz=\\"6\\"/><w:right w:val=\\"single\\" w:sz=\\"6\\"/><w:insideH w:val=\\"single\\" w:sz=\\"6\\"/><w:insideV w:val=\\"single\\" w:sz=\\"6\\"/></w:tblBorders></w:tblPr>");
+                for(String[] cells:tableRows){
+                    body.append("<w:tr>");
+                    for(int c=0;c<cols;c++){
+                        String value=c<cells.length?cells[c]:"";
+                        body.append("<w:tc><w:tcPr><w:tcW w:w=\\"2400\\" w:type=\\"dxa\\"/></w:tcPr><w:p><w:r><w:rPr><w:rFonts w:eastAsia=\\"宋体\\"/><w:sz w:val=\\"20\\"/></w:rPr><w:t xml:space=\\"preserve\\">").append(esc(value)).append("</w:t></w:r></w:p></w:tc>");
+                    }
+                    body.append("</w:tr>");
+                }
+                body.append("</w:tbl>");
+                continue;
+            }
             boolean heading=clean && first && !t.isEmpty() && t.length()<=32;
             int after=clean?(t.isEmpty()?80:160):100;
             int size=heading?32:22;
             String bold=heading?"<w:b/>":"";
-            String align=heading?"<w:jc w:val=\"center\"/>":"";
-            body.append("<w:p><w:pPr><w:spacing w:after=\"").append(after).append("\" w:line=\"360\" w:lineRule=\"auto\"/>")
-                .append(align).append("</w:pPr><w:r><w:rPr><w:rFonts w:eastAsia=\"宋体\"/><w:sz w:val=\"").append(size).append("\"/>").append(bold)
-                .append("</w:rPr><w:t xml:space=\"preserve\">").append(esc(line)).append("</w:t></w:r></w:p>");
+            String align=heading?"<w:jc w:val=\\"center\\"/>":"";
+            body.append("<w:p><w:pPr><w:spacing w:after=\\"").append(after).append("\\" w:line=\\"360\\" w:lineRule=\\"auto\\"/>")
+                .append(align).append("</w:pPr><w:r><w:rPr><w:rFonts w:eastAsia=\\"宋体\\"/><w:sz w:val=\\"").append(size).append("\\"/>").append(bold)
+                .append("</w:rPr><w:t xml:space=\\"preserve\\">").append(esc(lines[i])).append("</w:t></w:r></w:p>");
             if(!t.isEmpty()) first=false;
+            i++;
         }
         String xml="<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:body>"+body+
             "<w:sectPr><w:pgSz w:w=\"11906\" w:h=\"16838\"/><w:pgMar w:top=\"1134\" w:right=\"1134\" w:bottom=\"1134\" w:left=\"1134\"/></w:sectPr></w:body></w:document>";
