@@ -24,6 +24,9 @@ public class MainActivity extends Activity {
     private EditText editor;
     private TextView status;
     private Button recognizeBtn, exportBtn;
+    private Spinner layoutMode;
+    private static final String MODE_KEEP="尽量保留原版式";
+    private static final String MODE_CLEAN="智能美化排版";
     private Uri selectedImage;
     private TextRecognizer recognizer;
     private String documentTitle="图片识别结果";
@@ -53,6 +56,10 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams pp=new LinearLayout.LayoutParams(-1,dp(230)); pp.topMargin=dp(12); root.addView(preview,pp);
         recognizeBtn=button("开始识别文字"); recognizeBtn.setEnabled(false); root.addView(recognizeBtn);
         status=text("请先拍照或从相册选择图片。",13); status.setPadding(0,dp(10),0,dp(8)); root.addView(status);
+        TextView modeLabel=text("Word 自动排版模式",16); modeLabel.setTypeface(null,1); modeLabel.setPadding(0,dp(14),0,dp(6)); root.addView(modeLabel);
+        layoutMode=new Spinner(this);
+        ArrayAdapter<String> modes=new ArrayAdapter<>(this,android.R.layout.simple_spinner_item,new String[]{MODE_KEEP,MODE_CLEAN});
+        modes.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item); layoutMode.setAdapter(modes); root.addView(layoutMode);
         TextView label=text("识别结果（可修改、校对）",17); label.setTypeface(null,1); label.setPadding(0,dp(14),0,dp(8)); root.addView(label);
         editor=new EditText(this); editor.setGravity(Gravity.TOP|Gravity.LEFT); editor.setMinLines(10); editor.setTextSize(15);
         editor.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_MULTI_LINE|InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
@@ -60,7 +67,7 @@ public class MainActivity extends Activity {
         exportBtn=button("导出 Word（.docx）"); root.addView(exportBtn);
         exportBtn.setOnClickListener(v->saveDocx());
         recognizeBtn.setOnClickListener(v->recognize());
-        TextView note=text("提示：识别需要首次下载中文识别模型；图片只在本机处理。复杂表格请核对识别结果。",12);
+        TextView note=text("完全离线处理。导出前请校对文字；复杂表格及原图版式仍需人工检查。",12);
         note.setTextColor(Color.GRAY); note.setPadding(0,dp(12),0,0); root.addView(note);
     }
 
@@ -80,7 +87,7 @@ public class MainActivity extends Activity {
         if(requestCode==SAVE_DOCX){
             if(resultCode==RESULT_OK && data!=null && data.getData()!=null){
                 try(OutputStream out=getContentResolver().openOutputStream(data.getData())){
-                    out.write(makeDocx(editor.getText().toString()));
+                    out.write(makeDocx(editor.getText().toString(), layoutMode.getSelectedItemPosition()));
                     status.setText("Word 导出成功，已保存到你选择的位置。");
                     Toast.makeText(this,"Word 导出成功",Toast.LENGTH_LONG).show();
                 }catch(Exception e){ status.setText("保存 Word 失败："+e.getMessage()); }
