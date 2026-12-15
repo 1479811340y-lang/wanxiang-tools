@@ -47,14 +47,14 @@ public class MainActivity extends Activity {
         root.setPadding(dp(18),dp(18),dp(18),dp(26)); root.setBackgroundColor(Color.rgb(245,247,250));
         scroll.addView(root); setContentView(scroll);
         TextView title=text("图文识别转 Word",25); title.setTypeface(null,1); title.setTextColor(Color.rgb(23,105,170)); root.addView(title);
-        TextView sub=text("拍照 / 相册 · 中文文字识别 · Word 导出",13); sub.setPadding(0,dp(6),0,dp(18)); root.addView(sub);
+        TextView sub=text("拍照 / 相册 · 联网中文 OCR · 智能排版 · Word 导出",13); sub.setPadding(0,dp(6),0,dp(18)); root.addView(sub);
         LinearLayout row=new LinearLayout(this); row.setOrientation(LinearLayout.HORIZONTAL);
         Button camera=button("拍照"); Button album=button("选择图片");
         row.addView(camera,new LinearLayout.LayoutParams(0,dp(52),1)); row.addView(album,new LinearLayout.LayoutParams(0,dp(52),1)); root.addView(row);
         camera.setOnClickListener(v->takePhoto()); album.setOnClickListener(v->pickImage());
         preview=new ImageView(this); preview.setAdjustViewBounds(true); preview.setScaleType(ImageView.ScaleType.FIT_CENTER);
         LinearLayout.LayoutParams pp=new LinearLayout.LayoutParams(-1,dp(230)); pp.topMargin=dp(12); root.addView(preview,pp);
-        recognizeBtn=button("开始识别文字"); recognizeBtn.setEnabled(false); root.addView(recognizeBtn);
+        recognizeBtn=button("联网识别并排版"); recognizeBtn.setEnabled(false); root.addView(recognizeBtn);
         status=text("请先拍照或从相册选择图片。",13); status.setPadding(0,dp(10),0,dp(8)); root.addView(status);
         TextView modeLabel=text("Word 自动排版模式",16); modeLabel.setTypeface(null,1); modeLabel.setPadding(0,dp(14),0,dp(6)); root.addView(modeLabel);
         layoutMode=new Spinner(this);
@@ -67,7 +67,7 @@ public class MainActivity extends Activity {
         exportBtn=button("导出 Word（.docx）"); root.addView(exportBtn);
         exportBtn.setOnClickListener(v->saveDocx());
         recognizeBtn.setOnClickListener(v->recognize());
-        TextView note=text("完全离线处理。导出前请校对文字；复杂表格及原图版式仍需人工检查。",12);
+        TextView note=text("测试版：图片会上传至第三方 OCR 服务识别。请勿上传身份证、住址、涉密或其他敏感资料。当前云端返回文字结果，复杂表格及原图版式仍需人工校对。",12);
         note.setTextColor(Color.GRAY); note.setPadding(0,dp(12),0,0); root.addView(note);
     }
 
