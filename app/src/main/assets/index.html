@@ -4,8 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>涟水县2027年度城市体检调查填报系统</title>
-<script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
 <style>
 :root{--primary:#1a56db;--bg:#f3f4f6;--card:#fff;--border:#d1d5db}
 *{box-sizing:border-box;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
@@ -43,6 +41,7 @@ input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 2px #1a56d
 <body>
 <header><h1>涟水县2027年度城市体检调查填报</h1></header>
 <div class="tabs"><div class="tab active" onclick="switchTab('xq')">住宅小区调查表</div><div class="tab" onclick="switchTab('sq')">社区调查表</div></div>
+<div class="container"><div class="section-card" id="records-panel"><h2 class="section-title">已保存的调查记录</h2><div id="records-list">暂无记录</div><div class="form-row" style="margin-top:10px"><button class="btn btn-export" style="background:#0f766e" onclick="exportSelectedRecords()">导出勾选记录（可合并）</button></div></div></div>
 <div id="form-xq" class="container">
 <div class="section-card">
 <h2 class="section-title">第一部分 小区基本信息</h2>
@@ -67,7 +66,7 @@ input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 2px #1a56d
 <div class="issue-item"><div class="issue-name">3. 电动自行车集中充电设施</div><label style="font-size:12px;color:#4b5563">缺口或配建情况：</label><div class="check-group" data-check="xq_p4_3_status"><label class="check-item"><input type="checkbox" value="未配建">未配建</label><label class="check-item"><input type="checkbox" value="不足">不足</label><label class="check-item"><input type="checkbox" value="达标">达标</label></div><label style="font-size:12px;color:#4b5563">存在问题：</label><div class="check-group" data-check="xq_p4_3_chk"><label class="check-item"><input type="checkbox" value="飞线充电">飞线充电</label><label class="check-item"><input type="checkbox" value="消防安全管理不到位">消防安全管理不到位</label></div><input type="text" data-k="xq_p4_3_detail" placeholder="具体问题"></div>
 </div></div>
 <div id="form-sq" class="container hidden"><div class="section-card"><h2 class="section-title">第一部分 社区基本信息</h2><div class="form-row"><div class="form-group"><label>街道名称</label><input type="text" data-k="sq_street"></div><div class="form-group"><label>社区名称</label><input type="text" data-k="sq_comm"></div></div><div class="form-row"><div class="form-group"><label>社区面积（公顷）</label><input type="number" data-k="sq_area"></div><div class="form-group"><label>辖区小区数量（个）</label><input type="number" data-k="sq_xq_num"></div></div><div class="form-row"><div class="form-group"><label>覆盖居民人数（人）</label><input type="number" data-k="sq_pop"></div><div class="form-group"><label>覆盖居民户数（户）</label><input type="number" data-k="sq_house"></div></div></div><div id="sq-dynamic-sections"></div></div>
-<div class="bottom-bar"><button class="btn btn-clear" onclick="clearForm()">清空重填</button><button class="btn btn-export" onclick="exportToWord()">导出当前表为 Word (.docx)</button></div>
+<div class="bottom-bar"><button class="btn btn-clear" onclick="clearForm()">清空重填</button><button class="btn btn-export" style="background:#0f766e" onclick="saveCurrentRecord()">保存本份记录</button></div>
 <script>
 const XQ_SEC2_DATA=[
 {cat:"结构安全",items:["房屋普查初筛存在结构安全隐患","砖墙缺棱掉角、开裂或灰缝过大","承重墙违规拆除或开洞","底商、地库违规拆柱","砖混住宅外窗下墙体被违规拆除","违规加建悬挑飘窗"]},
@@ -114,45 +113,47 @@ const SQ_SECTIONS_DATA=[
 {no:24,name:"老旧生活街区",fields:[{label:"短板及现状",checks:["公共服务","便民商业","活动空间","市政设施","文化特色保护","其他"],textLabel:"老旧闲置建筑(栋) / 近五年人口趋势 / 名称及具体情况"}]},
 {no:25,name:"空置或低效商业、办公楼宇",fields:[{label:"现状指标",checks:["整栋空置","经营功能与规划冲突","未改造节能设施","缺少智慧化管理设施"],textLabel:"建成年份 / 连续空置(个月) / 出租率(%) / 名称及具体情况"}]}]}];
 let currentTab='xq',formData=JSON.parse(localStorage.getItem('ls_2027_survey')||'{}');
-function initRender(){renderXqIssues('xq-sec2-container',XQ_SEC2_DATA,'s2');renderXqIssues('xq-sec3-container',XQ_SEC3_DATA,'s3');renderSqSections();restoreValues();bindEvents()}
+function initRender(){renderXqIssues('xq-sec2-container',XQ_SEC2_DATA,'s2');renderXqIssues('xq-sec3-container',XQ_SEC3_DATA,'s3');renderSqSections();restoreValues();bindEvents();renderRecords()}
 function renderXqIssues(id,list,prefix){document.getElementById(id).innerHTML=list.map((grp,gi)=>'<div class="sub-title">'+grp.cat+'</div>'+grp.items.map((item,ii)=>{let key='xq_'+prefix+'_'+gi+'_'+ii;return '<div class="issue-item"><div class="issue-name">'+item+'</div><div class="inline-inputs"><input type="text" data-k="'+key+'_b" placeholder="涉及楼栋号（如：1#、3#）"><input type="number" data-k="'+key+'_n" placeholder="栋数"></div></div>'}).join('')).join('')}
 function renderSqSections(){document.getElementById('sq-dynamic-sections').innerHTML=SQ_SECTIONS_DATA.map(sec=>'<div class="section-card"><h2 class="section-title">'+sec.part+'</h2>'+sec.items.map(it=>'<div class="issue-item"><div class="issue-name">'+it.no+'. '+it.name+'</div>'+it.fields.map((f,fi)=>{let k='sq_'+it.no+'_'+fi;return '<div style="margin:6px 0"><div style="font-size:12px;color:#4b5563;font-weight:500">'+f.label+'</div>'+(f.checks?'<div class="check-group" data-check="'+k+'_c">'+f.checks.map(c=>'<label class="check-item"><input type="checkbox" value="'+c+'">'+c+'</label>').join('')+'</div>':'')+(f.textLabel?'<input type="text" data-k="'+k+'_t" placeholder="'+f.textLabel+'">':'')+'</div>'}).join('')+'</div>').join('')+'</div>').join('')}
 function bindEvents(){document.querySelectorAll('input[data-k]').forEach(el=>el.addEventListener('input',e=>{formData[e.target.dataset.k]=e.target.value;saveStorage()}));document.querySelectorAll('[data-radio]').forEach(g=>{let k=g.dataset.radio;g.querySelectorAll('input[type=checkbox]').forEach(cb=>cb.addEventListener('change',e=>{if(e.target.checked){g.querySelectorAll('input').forEach(o=>{if(o!==e.target)o.checked=false});formData[k]=e.target.value}else formData[k]='';saveStorage()}))});document.querySelectorAll('[data-check]').forEach(g=>{let k=g.dataset.check;g.querySelectorAll('input[type=checkbox]').forEach(cb=>cb.addEventListener('change',()=>{formData[k]=Array.from(g.querySelectorAll('input:checked')).map(i=>i.value);saveStorage()}))})}
 function restoreValues(){document.querySelectorAll('input[data-k]').forEach(el=>{if(formData[el.dataset.k]!==undefined)el.value=formData[el.dataset.k]});document.querySelectorAll('[data-radio]').forEach(g=>g.querySelectorAll('input').forEach(cb=>cb.checked=cb.value===formData[g.dataset.radio]));document.querySelectorAll('[data-check]').forEach(g=>{let vals=formData[g.dataset.check]||[];g.querySelectorAll('input').forEach(cb=>cb.checked=vals.includes(cb.value))})}
 function saveStorage(){localStorage.setItem('ls_2027_survey',JSON.stringify(formData))}
+let savedRecords=JSON.parse(localStorage.getItem('ls_records')||'[]');
+let editingRecordId=null;
+function persistRecords(){localStorage.setItem('ls_records',JSON.stringify(savedRecords));renderRecords()}
+function safeText(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function saveCurrentRecord(){
+ const type=currentTab, name=(formData[type==='xq'?'xq_name':'sq_comm']||'').trim();
+ if(!name){alert(type==='xq'?'请先填写小区名称':'请先填写社区名称');return}
+ const item={id:editingRecordId||('r'+Date.now()+Math.random().toString(16).slice(2,6)),type,name,data:JSON.parse(JSON.stringify(formData)),updatedAt:new Date().toLocaleString()};
+ const idx=savedRecords.findIndex(x=>x.id===item.id);
+ if(idx>=0)savedRecords[idx]=item;else savedRecords.unshift(item);
+ editingRecordId=item.id;persistRecords();alert('已保存：'+name);
+}
+function renderRecords(){
+ const el=document.getElementById('records-list');if(!el)return;
+ if(!savedRecords.length){el.innerHTML='<div style="color:#64748b;font-size:13px">暂无记录。填写一份调查表后，点击底部“保存本份记录”。</div>';return}
+ el.innerHTML=savedRecords.map(r=>'<div style="border:1px solid #e2e8f0;border-radius:8px;padding:10px;margin:8px 0;display:flex;gap:8px;align-items:center"><input type="checkbox" data-record-select="'+safeText(r.id)+'" style="width:18px;height:18px"><div style="flex:1;min-width:0"><div style="font-weight:600;font-size:14px">'+safeText(r.name)+'</div><div style="font-size:12px;color:#64748b">'+(r.type==='xq'?'住宅小区':'社区')+' · '+safeText(r.updatedAt||'')+'</div></div><button onclick="loadRecord(\''+safeText(r.id)+'\')" style="padding:7px 9px">编辑</button><button onclick="exportOneRecord(\''+safeText(r.id)+'\')" style="padding:7px 9px">导出</button><button onclick="deleteRecord(\''+safeText(r.id)+'\')" style="padding:7px 9px;color:#b91c1c">删除</button></div>').join('');
+}
+function loadRecord(id){const r=savedRecords.find(x=>x.id===id);if(!r)return;formData=JSON.parse(JSON.stringify(r.data||{}));currentTab=r.type;editingRecordId=r.id;saveStorage();switchTab(currentTab);restoreValues();window.scrollTo(0,0)}
+function deleteRecord(id){const r=savedRecords.find(x=>x.id===id);if(!r||!confirm('确定删除“'+r.name+'”这份记录吗？'))return;savedRecords=savedRecords.filter(x=>x.id!==id);if(editingRecordId===id)editingRecordId=null;persistRecords()}
+function collectRecordFields(r){
+ const root=document.getElementById('form-'+r.type), data=r.data||{}, out=[];
+ root.querySelectorAll('input[data-k],textarea[data-k]').forEach(el=>{const val=data[el.dataset.k];if(val===undefined||String(val).trim()==='')return;let label=el.closest('.form-group')?.querySelector('label')?.textContent||el.closest('.issue-item')?.querySelector('.issue-name')?.textContent||el.placeholder||el.dataset.k;out.push({label:String(label).trim(),value:String(val)})});
+ root.querySelectorAll('[data-radio],[data-check]').forEach(g=>{const k=g.dataset.radio||g.dataset.check;const val=data[k];if(!val||(Array.isArray(val)&&!val.length))return;let label=g.closest('.form-group')?.querySelector(':scope > label')?.textContent||g.closest('.issue-item')?.querySelector('.issue-name')?.textContent||g.previousElementSibling?.textContent||k;out.push({label:String(label).trim(),value:Array.isArray(val)?val.join('、'):String(val)})});
+ return out;
+}
+function exportOneRecord(id){const r=savedRecords.find(x=>x.id===id);if(r)sendRecordsToWord([r])}
+function exportSelectedRecords(){const ids=Array.from(document.querySelectorAll('[data-record-select]:checked')).map(x=>x.dataset.recordSelect);if(!ids.length){alert('请先勾选要导出的记录');return}sendRecordsToWord(savedRecords.filter(r=>ids.includes(r.id)))}
+function sendRecordsToWord(records){
+ const payload={title:'涟水县2027年度城市体检调查记录',records:records.map(r=>({name:r.name,type:r.type,updatedAt:r.updatedAt,fields:collectRecordFields(r)}))};
+ const json=JSON.stringify(payload);
+ if(window.AndroidBridge&&AndroidBridge.exportDocx){AndroidBridge.exportDocx(json);return}
+ alert('请在安卓应用内导出 Word。');
+}
 function switchTab(t){currentTab=t;document.querySelectorAll('.tab').forEach((e,i)=>e.classList.toggle('active',(i===0&&t==='xq')||(i===1&&t==='sq')));document.getElementById('form-xq').classList.toggle('hidden',t!=='xq');document.getElementById('form-sq').classList.toggle('hidden',t!=='sq')}
 function clearForm(){if(!confirm('确定要清空当前所有已填数据吗？'))return;formData={};localStorage.removeItem('ls_2027_survey');location.reload()}
 function fmtChecks(options,selected){let sel=Array.isArray(selected)?selected:(selected?[selected]:[]);return options.map(o=>(sel.includes(o)?'☑':'☐')+o).join('   ')}
-async function exportToWord(){
-const {Document,Packer,Paragraph,Table,TableRow,TableCell,WidthType,AlignmentType,TextRun}=docx;
-const v=(k,d='____')=>(formData[k]&&String(formData[k]).trim()!==''?formData[k]:d);
-const cell=(txt,o={})=>new TableCell({columnSpan:o.colSpan||1,rowSpan:o.rowSpan||1,width:o.w?{size:o.w,type:WidthType.PERCENTAGE}:undefined,verticalAlign:'center',margins:{top:80,bottom:80,left:100,right:100},children:[new Paragraph({alignment:o.align||AlignmentType.LEFT,children:[new TextRun({text:String(txt),bold:!!o.bold,size:o.size||20,font:'SimSun'})]})]});
-const rows=[];let fileName='';
-if(currentTab==='xq'){
-fileName='涟水县2027年度城市体检住宅小区调查表_'+v('xq_name','未命名小区')+'.docx';
-rows.push(new TableRow({children:[cell('街道：'+v('xq_street')+'      社区：'+v('xq_comm')+'      小区名称：'+v('xq_name'),{colSpan:4})]}));
-rows.push(new TableRow({children:[cell('第一部分  小区基本信息',{colSpan:4,bold:true,align:AlignmentType.CENTER})]}));
-rows.push(new TableRow({children:[cell('小区类型',{w:18,align:AlignmentType.CENTER}),cell(fmtChecks(['商品房','保障房','历史文化街区','其他'],formData.xq_type),{w:42}),cell('建成年份',{w:18,align:AlignmentType.CENTER}),cell(v('xq_year')+' 年',{w:22})]}));
-rows.push(new TableRow({children:[cell('改造情况',{align:AlignmentType.CENTER}),cell(fmtChecks(['未开展','进行中','已完成'],formData.xq_gz)),cell('物业管理',{align:AlignmentType.CENTER}),cell(fmtChecks(['有','无'],formData.xq_wy))]}));
-rows.push(new TableRow({children:[cell('总建筑面积',{align:AlignmentType.CENTER}),cell(v('xq_area')+' 平方米'),cell('住宅总套数',{align:AlignmentType.CENTER}),cell(v('xq_sets')+' 套')]}));
-rows.push(new TableRow({children:[cell('常住人口',{align:AlignmentType.CENTER}),cell(v('xq_pop')+' 人'),cell('60岁及以上人口',{align:AlignmentType.CENTER}),cell(v('xq_old')+' 人')]}));
-rows.push(new TableRow({children:[cell('住宅栋数',{align:AlignmentType.CENTER}),cell('共 '+v('xq_b_all')+' 栋   1-3层 '+v('xq_b_1_3')+' 栋   4-6层 '+v('xq_b_4_6')+' 栋   7-9层 '+v('xq_b_7_9')+' 栋   10层及以上 '+v('xq_b_10')+' 栋',{colSpan:3})]}));
-const append=(title,data,prefix)=>{rows.push(new TableRow({children:[cell(title,{colSpan:4,bold:true,align:AlignmentType.CENTER})]}));rows.push(new TableRow({children:[cell('调查项目',{bold:true,align:AlignmentType.CENTER}),cell('具体问题',{bold:true,align:AlignmentType.CENTER}),cell('涉及楼栋号',{bold:true,align:AlignmentType.CENTER}),cell('栋数',{bold:true,align:AlignmentType.CENTER})]}));data.forEach((g,gi)=>g.items.forEach((item,ii)=>{let k='xq_'+prefix+'_'+gi+'_'+ii;rows.push(new TableRow({children:[...(ii===0?[cell(g.cat,{rowSpan:g.items.length,align:AlignmentType.CENTER})]:[]),cell(item),cell(v(k+'_b','')),cell(v(k+'_n')+' 栋',{align:AlignmentType.RIGHT})]}))}))};
-append('第二部分  住宅安全',XQ_SEC2_DATA,'s2');append('第三部分  住宅使用功能及改造需求',XQ_SEC3_DATA,'s3');
-rows.push(new TableRow({children:[cell('第四部分  小区停车及充电设施',{colSpan:4,bold:true,align:AlignmentType.CENTER})]}));
-rows.push(new TableRow({children:[cell('机动车停车',{align:AlignmentType.CENTER}),cell('缺口 '+v('xq_p4_1_gap')+' 个'),cell(fmtChecks(['占用消防通道','其他'],formData.xq_p4_1_chk)+' '+v('xq_p4_1_other',''),{colSpan:2})]}));
-rows.push(new TableRow({children:[cell('新能源汽车充电桩',{align:AlignmentType.CENTER}),cell('缺口 '+v('xq_p4_2_gap')+' 个'),cell(fmtChecks(['安装困难','使用不便','运维问题'],formData.xq_p4_2_chk)+'\n具体问题：'+v('xq_p4_2_detail',''),{colSpan:2})]}));
-rows.push(new TableRow({children:[cell('电动自行车集中充电设施',{align:AlignmentType.CENTER}),cell(fmtChecks(['未配建','不足','达标'],formData.xq_p4_3_status)),cell(fmtChecks(['飞线充电','消防安全管理不到位'],formData.xq_p4_3_chk)+'\n具体问题：'+v('xq_p4_3_detail',''),{colSpan:2})]}));
-}else{
-fileName='涟水县2027年度城市体检社区调查表_'+v('sq_comm','未命名社区')+'.docx';
-rows.push(new TableRow({children:[cell('街道名称：'+v('sq_street')+'            社区名称：'+v('sq_comm'),{colSpan:4})]}));
-rows.push(new TableRow({children:[cell('第一部分  社区基本信息',{colSpan:4,bold:true,align:AlignmentType.CENTER})]}));
-rows.push(new TableRow({children:[cell('社区面积',{w:20,align:AlignmentType.CENTER}),cell(v('sq_area')+' 公顷',{w:30}),cell('辖区小区数量',{w:20,align:AlignmentType.CENTER}),cell(v('sq_xq_num')+' 个',{w:30})]}));
-rows.push(new TableRow({children:[cell('覆盖居民人数',{align:AlignmentType.CENTER}),cell(v('sq_pop')+' 人'),cell('覆盖居民户数',{align:AlignmentType.CENTER}),cell(v('sq_house')+' 户')]}));
-SQ_SECTIONS_DATA.forEach(sec=>{rows.push(new TableRow({children:[cell(sec.part,{colSpan:4,bold:true,align:AlignmentType.CENTER})]}));rows.push(new TableRow({children:[cell('序号',{w:10,bold:true,align:AlignmentType.CENTER}),cell('指标项',{w:20,bold:true,align:AlignmentType.CENTER}),cell('调查内容',{w:25,bold:true,align:AlignmentType.CENTER}),cell('采集值 / 具体情况',{w:45,bold:true,align:AlignmentType.CENTER})]}));sec.items.forEach(it=>it.fields.forEach((f,fi)=>{let k='sq_'+it.no+'_'+fi,checks=f.checks?fmtChecks(f.checks,formData[k+'_c'])+'  ':'',txt=f.textLabel?f.textLabel+'：'+v(k+'_t') :'';rows.push(new TableRow({children:[...(fi===0?[cell(it.no,{rowSpan:it.fields.length,align:AlignmentType.CENTER}),cell(it.name,{rowSpan:it.fields.length,align:AlignmentType.CENTER})]:[]),cell(f.label),cell(checks+txt)]}))}))})}
-const doc=new Document({sections:[{properties:{page:{margin:{top:720,right:720,bottom:720,left:720}}},children:[new Paragraph({alignment:AlignmentType.CENTER,spacing:{after:200},children:[new TextRun({text:currentTab==='xq'?'涟水县2027年度城市体检住宅小区调查表':'涟水县2027年度城市体检社区调查表',bold:true,size:32,font:'SimHei'})]}),new Table({width:{size:100,type:WidthType.PERCENTAGE},rows})]}]});
-const blob=await Packer.toBlob(doc);
-if(window.AndroidBridge){const reader=new FileReader();reader.onload=()=>AndroidBridge.saveDocx(reader.result.split(',')[1],fileName);reader.readAsDataURL(blob)}else saveAs(blob,fileName);
-}
 initRender();
 </script></body></html>
