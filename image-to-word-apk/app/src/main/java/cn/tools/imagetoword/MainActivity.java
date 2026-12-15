@@ -116,27 +116,43 @@ public class MainActivity extends Activity {
         }catch(Exception e){status.setText("无法读取图片："+e.getMessage()); recognizeBtn.setEnabled(true);}
     }
 
-    // Rebuild approximate rows from OCR geometry. Items on the same baseline become tab-separated cells.
+    // Rebuild editable rows and cells from individual OCR element geometry.
+    // Adjacent text elements are merged into one cell; large horizontal gaps indicate cell boundaries.
     private String buildLayoutText(Text result){
         class Item { String value; android.graphics.Rect box; Item(String v, android.graphics.Rect b){value=v;box=b;} }
         ArrayList<Item> items=new ArrayList<>();
         ArrayList<Integer> heights=new ArrayList<>();
         for(Text.TextBlock block:result.getTextBlocks()) for(Text.Line line:block.getLines()){
-            android.graphics.Rect b=line.getBoundingBox();
-            if(b!=null){ items.add(new Item(line.getText(),b)); heights.add(Math.max(1,b.height())); }
+            List<Text.Element> elements=line.getElements();
+            if(elements==null || elements.isEmpty()){
+                android.graphics.Rect b=line.getBoundingBox();
+                if(b!=null){items.add(new Item(line.getText(),b));heights.add(Math.max(1,b.height()));}
+            }else{
+                for(Text.Element element:elements){
+                    android.graphics.Rect b=element.getBoundingBox();
+                    if(b!=null && element.getText()!=null && !element.getText().trim().isEmpty()){
+                        items.add(new Item(element.getText(),b));
+                        heights.add(Math.max(1,b.height()));
+                    }
+                }
+            }
         }
         if(items.isEmpty()) return result.getText();
         Collections.sort(heights);
-        int tolerance=Math.max(10,heights.get(heights.size()/2)*2/3);
+        int medianHeight=heights.get(heights.size()/2);
+        int rowTolerance=Math.max(8,medianHeight/2);
+        int cellGap=Math.max(12,medianHeight);
         Collections.sort(items,(a,b)->Integer.compare(a.box.centerY(),b.box.centerY()));
         ArrayList<ArrayList<Item>> rows=new ArrayList<>();
         for(Item item:items){
             ArrayList<Item> target=null;
             for(int i=rows.size()-1;i>=0;i--){
                 ArrayList<Item> row=rows.get(i);
-                int cy=row.get(0).box.centerY();
-                if(Math.abs(item.box.centerY()-cy)<=tolerance){target=row;break;}
-                if(item.box.centerY()-cy>tolerance)break;
+                int cy=0;
+                for(Item p:row) cy+=p.box.centerY();
+                cy/=row.size();
+                if(Math.abs(item.box.centerY()-cy)<=rowTolerance){target=row;break;}
+                if(item.box.centerY()-cy>rowTolerance)break;
             }
             if(target==null){target=new ArrayList<>();rows.add(target);}
             target.add(item);
@@ -144,10 +160,24 @@ public class MainActivity extends Activity {
         StringBuilder out=new StringBuilder();
         for(ArrayList<Item> row:rows){
             Collections.sort(row,(a,b)->Integer.compare(a.box.left,b.box.left));
+            ArrayList<String> cells=new ArrayList<>();
+            StringBuilder cell=new StringBuilder();
+            int previousRight=-1;
+            for(Item item:row){
+                int gap=previousRight<0?0:item.box.left-previousRight;
+                if(cell.length()>0 && gap>cellGap){
+                    cells.add(cell.toString().trim());
+                    cell.setLength(0);
+                }
+                if(cell.length()>0) cell.append("");
+                cell.append(item.value);
+                previousRight=Math.max(previousRight,item.box.right);
+            }
+            if(cell.length()>0) cells.add(cell.toString().trim());
             if(out.length()>0)out.append('\n');
-            for(int i=0;i<row.size();i++){
-                if(i>0)out.append(row.size()>1?"\t":"");
-                out.append(row.get(i).value);
+            for(int c=0;c<cells.size();c++){
+                if(c>0)out.append('\t');
+                out.append(cells.get(c));
             }
         }
         return out.toString().trim();
