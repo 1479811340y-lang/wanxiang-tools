@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101827"><title>全网线报雷达</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#edf3ff;font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header{padding:18px max(15px,calc((100% - 1080px)/2));background:#101a2b;border-bottom:1px solid #293951;position:sticky;top:0;z-index:2}h1{font-size:21px;margin:0}header p{color:#9aabc5;font-size:12px;margin:6px 0 0}.wrap{max-width:1080px;margin:auto;padding:16px}.stats{display:flex;gap:9px;margin:12px 0}.stat{flex:1;background:#142138;border:1px solid #293951;border-radius:12px;padding:12px}.stat b{display:block;font-size:21px}.stat small,.muted{color:#9aabc5;font-size:12px}.bar{display:flex;gap:8px}.bar input{flex:1;min-width:0}input,button,select{padding:12px;border-radius:10px;border:1px solid #31435e;background:#111d30;color:#edf3ff;font-size:14px}button{cursor:pointer;background:#1d4777}.tabs{display:flex;gap:7px;overflow:auto;margin:12px 0}.tabs button{white-space:nowrap}.tabs .on{background:#1769b3}.status{font-size:12px;color:#9aabc5;margin:10px 2px}.list{display:grid;gap:10px}.item{padding:14px;border:1px solid #293951;background:#142138;border-radius:12px}.item h3{font-size:15px;line-height:1.5;margin:8px 0 12px}.tag{display:inline-block;padding:4px 8px;margin-right:5px;border-radius:6px;background:#233b5c;color:#b8d7ff;font-size:11px}.foot{display:flex;justify-content:space-between;gap:10px;align-items:center;color:#9aabc5;font-size:12px}.foot a{color:#73baff;text-decoration:none}.foot button{padding:6px 9px;font-size:12px}.empty{text-align:center;padding:40px 10px;color:#9aabc5}.note{font-size:12px;color:#9aabc5;line-height:1.6;margin-top:20px}@media(min-width:700px){.list{grid-template-columns:1fr 1fr}}
+</style></head><body>
+<header><h1>⚡ 全网线报雷达</h1><p>优惠活动 · 羊毛线报 · 购物好价 · 公开信息聚合</p></header>
+<main class="wrap"><div class="stats"><div class="stat"><b id="count">--</b><small>当前线报</small></div><div class="stat"><b id="favcount">0</b><small>我的收藏</small></div><div class="stat"><b id="update">--</b><small>最近更新</small></div></div>
+<div class="bar"><input id="q" placeholder="搜索红包、话费、外卖、兼职、优惠…"><button id="search">搜索</button><button id="reload">刷新</button></div>
+<div class="tabs" id="tabs"><button class="on" data-cat="all">全部最新</button><button data-cat="weibo">微博</button><button data-cat="haodan">好单</button><button data-cat="douban">豆瓣</button><button data-cat="shenghuo">生活优惠</button><button data-cat="fav">我的收藏</button></div>
+<div class="status" id="status">正在获取公开线报…</div><section class="list" id="list"><div class="empty">正在加载</div></section>
+<p class="note">数据来自公开线报接口，仅作信息整理。活动地区、资格、库存和有效期以原发布页面为准。不要参与要求先交钱、刷单垫资、提供验证码或身份证资料的项目。接口为公开只读服务，可能受网络和来源限流影响。</p></main>
+<script>
+const API='https://new.xianbao.fun/api/v1/';let data=[],cat='all',busy=false;const FKEY='radar_favs_v1';
+const favs=()=>{try{return JSON.parse(localStorage.getItem(FKEY)||'[]')}catch(e){return[]}};
+const pick=(x,...ks)=>{for(const k of ks)if(x&&x[k]!=null&&x[k]!=='')return x[k];return ''};
+const arr=d=>Array.isArray(d)?d:(['data','items','list','articles','rows','results'].map(k=>d&&d[k]).find(Array.isArray)||[]);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const id=x=>String(pick(x,'id','url','link','article_url','title'));
+const title=x=>pick(x,'title','name','subject')||'未命名线报';
+const href=x=>pick(x,'url','link','origin_url','article_url');
+const stamp=x=>{let v=pick(x,'created_at','publish_time','time','date','shijianchuo');if(!v)return '时间未知';let d=typeof v==='number'?new Date(v<1e12?v*1000:v):new Date(v);return isNaN(d)?String(v):d.toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})};
+async function api(path){let r=await fetch(API+path);if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
+async function load(){if(busy)return;busy=true;document.querySelector('#status').textContent='正在更新数据…';let jobs=[['最新文章','articles?limit=50'],['微博','feed?cate=weibo'],['好单','feed?cate=haodan'],['豆瓣','feed?cate=douban'],['生活优惠','shenghuo?page=1&pageSize=30']];let got=[],ok=0;
+await Promise.all(jobs.map(async ([label,path])=>{try{let d=await api(path);got.push(...arr(d).map(x=>({...x,_source:label})));ok++}catch(e){}}));
+let seen=new Set();data=got.filter(x=>{let k=id(x);if(!k||seen.has(k))return false;seen.add(k);return true});
+data.sort((a,b)=>new Date(pick(b,'created_at','publish_time','time')||0)-new Date(pick(a,'created_at','publish_time','time')||0));
+document.querySelector('#count').textContent=data.length;document.querySelector('#favcount').textContent=favs().length;document.querySelector('#update').textContent=new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});
+document.querySelector('#status').textContent='数据源连接 '+ok+'/'+jobs.length+' · 每3分钟自动刷新';render();busy=false}
+function render(){let q=document.querySelector('#q').value.trim().toLowerCase();let list=data.filter(x=>{let s=(title(x)+' '+pick(x,'content','description','summary')+' '+pick(x,'_source','category','cate_name')).toLowerCase();let c=cat==='all'||(cat==='fav'?favs().includes(id(x)):cat==='shenghuo'?x._source==='生活优惠':(pick(x,'cate','channel','_source')+' '+x._source).toLowerCase().includes(cat));return c&&(!q||s.includes(q))});
+if(!list.length){document.querySelector('#list').innerHTML='<div class="empty">暂无匹配内容。可换关键词或点击刷新。</div>';return}
+document.querySelector('#list').innerHTML=list.slice(0,100).map(x=>{let k=id(x),f=favs().includes(k),u=href(x);return '<article class="item"><span class="tag">'+esc(pick(x,'_source','cate_name','category','channel')||'线报')+'</span><h3>'+esc(title(x))+'</h3><div class="foot"><span>'+esc(stamp(x))+'</span><span><button data-fav="'+encodeURIComponent(k)+'">'+(f?'★ 已收藏':'☆ 收藏')+'</button> '+(u?'<a href="'+esc(u)+'" target="_blank" rel="noopener">查看原文 ↗</a>':'')+'</span></div></article>'}).join('')}
+document.querySelector('#list').addEventListener('click',e=>{let b=e.target.closest('[data-fav]');if(!b)return;let k=decodeURIComponent(b.dataset.fav),a=favs();a=a.includes(k)?a.filter(v=>v!==k):[...a,k];localStorage.setItem(FKEY,JSON.stringify(a));document.querySelector('#favcount').textContent=a.length;render()});
+document.querySelector('#tabs').addEventListener('click',e=>{let b=e.target.closest('[data-cat]');if(!b)return;cat=b.dataset.cat;document.querySelectorAll('[data-cat]').forEach(x=>x.classList.toggle('on',x===b));render()});
+document.querySelector('#search').onclick=render;document.querySelector('#q').onkeydown=e=>{if(e.key==='Enter')render()};document.querySelector('#reload').onclick=load;load();setInterval(load,180000);
+</script></body></html>
