@@ -105,15 +105,23 @@ public class MainActivity extends Activity {
 
     private void recognize(){
         if(selectedImage==null)return;
-        recognizeBtn.setEnabled(false); status.setText("正在识别，请稍候…");
-        try{
-            InputImage image=InputImage.fromFilePath(this,selectedImage);
-            recognizer.process(image).addOnSuccessListener(result->{
-                editor.setText(buildLayoutText(result));
-                status.setText("识别完成，共识别 "+result.getTextBlocks().size()+" 个文本区域。请校对后导出。");
-                recognizeBtn.setEnabled(true);
-            }).addOnFailureListener(e->{status.setText("识别失败："+e.getMessage()); recognizeBtn.setEnabled(true);});
-        }catch(Exception e){status.setText("无法读取图片："+e.getMessage()); recognizeBtn.setEnabled(true);}
+        recognizeBtn.setEnabled(false);
+        status.setText("正在上传图片并进行云端中文识别，请保持网络畅通…");
+        new Thread(()->{
+            try{
+                String result=CloudOcr.recognize(this,selectedImage);
+                runOnUiThread(()->{
+                    editor.setText(result);
+                    status.setText("云端识别完成。请逐项校对文字和表格，再导出 Word。");
+                    recognizeBtn.setEnabled(true);
+                });
+            }catch(Exception e){
+                runOnUiThread(()->{
+                    status.setText("在线识别失败："+e.getMessage()+"。请检查网络后重试。");
+                    recognizeBtn.setEnabled(true);
+                });
+            }
+        }).start();
     }
 
     // Rebuild editable rows and cells from individual OCR element geometry.
