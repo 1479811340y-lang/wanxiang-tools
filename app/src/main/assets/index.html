@@ -129,7 +129,7 @@ function saveCurrentRecord(){
  const item={id:editingRecordId||('r'+Date.now()+Math.random().toString(16).slice(2,6)),type,name,data:JSON.parse(JSON.stringify(formData)),updatedAt:new Date().toLocaleString()};
  const idx=savedRecords.findIndex(x=>x.id===item.id);
  if(idx>=0)savedRecords[idx]=item;else savedRecords.unshift(item);
- editingRecordId=item.id;persistRecords();alert('已保存：'+name);
+ editingRecordId=null;persistRecords();alert('已保存：'+name);
 }
 function renderRecords(){
  const el=document.getElementById('records-list');if(!el)return;
@@ -153,7 +153,7 @@ function sendRecordsToWord(records){
  alert('请在安卓应用内导出 Word。');
 }
 function switchTab(t){currentTab=t;document.querySelectorAll('.tab').forEach((e,i)=>e.classList.toggle('active',(i===0&&t==='xq')||(i===1&&t==='sq')));document.getElementById('form-xq').classList.toggle('hidden',t!=='xq');document.getElementById('form-sq').classList.toggle('hidden',t!=='sq')}
-function clearForm(){if(!confirm('确定要清空当前所有已填数据吗？'))return;formData={};localStorage.removeItem('ls_2027_survey');location.reload()}
+function clearForm(){if(!confirm('确定要清空当前正在填写的数据吗？已保存的记录不会删除。'))return;formData={};editingRecordId=null;localStorage.removeItem('ls_2027_survey');location.reload()}
 function fmtChecks(options,selected){let sel=Array.isArray(selected)?selected:(selected?[selected]:[]);return options.map(o=>(sel.includes(o)?'☑':'☐')+o).join('   ')}
 initRender();
 </script></body></html>
