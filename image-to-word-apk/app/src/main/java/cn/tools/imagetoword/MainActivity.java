@@ -1,0 +1,134 @@
+package cn.tools.imagetoword;
+
+import android.app.*;
+import android.os.*;
+import android.content.*;
+import android.graphics.*;
+import android.net.Uri;
+import android.provider.MediaStore;
+import android.view.*;
+import android.widget.*;
+import android.text.InputType;
+import com.google.mlkit.vision.common.InputImage;
+import com.google.mlkit.vision.text.*;
+import com.google.mlkit.vision.text.chinese.ChineseTextRecognizerOptions;
+import java.io.*;
+import java.text.SimpleDateFormat;
+import java.util.*;
+import java.util.zip.*;
+
+public class MainActivity extends Activity {
+    private static final int PICK_IMAGE=11, TAKE_PHOTO=12, SAVE_DOCX=13;
+    private Uri cameraUri;
+    private ImageView preview;
+    private EditText editor;
+    private TextView status;
+    private Button recognizeBtn, exportBtn;
+    private Uri selectedImage;
+    private TextRecognizer recognizer;
+    private String documentTitle="图片识别结果";
+
+    @Override public void onCreate(Bundle b) {
+        super.onCreate(b);
+        recognizer=TextRecognition.getClient(new ChineseTextRecognizerOptions.Builder().build());
+        buildUi();
+    }
+
+    private int dp(float n){ return (int)(n*getResources().getDisplayMetrics().density+0.5f); }
+    private TextView text(String s,int size){ TextView t=new TextView(this); t.setText(s); t.setTextSize(size); t.setTextColor(Color.rgb(32,45,60)); return t; }
+    private Button button(String s){ Button b=new Button(this); b.setText(s); return b; }
+
+    private void buildUi(){
+        ScrollView scroll=new ScrollView(this);
+        LinearLayout root=new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(dp(18),dp(18),dp(18),dp(26)); root.setBackgroundColor(Color.rgb(245,247,250));
+        scroll.addView(root); setContentView(scroll);
+        TextView title=text("图文识别转 Word",25); title.setTypeface(null,1); title.setTextColor(Color.rgb(23,105,170)); root.addView(title);
+        TextView sub=text("拍照 / 相册 · 中文文字识别 · Word 导出",13); sub.setPadding(0,dp(6),0,dp(18)); root.addView(sub);
+        LinearLayout row=new LinearLayout(this); row.setOrientation(LinearLayout.HORIZONTAL);
+        Button camera=button("拍照"); Button album=button("选择图片");
+        row.addView(camera,new LinearLayout.LayoutParams(0,dp(52),1)); row.addView(album,new LinearLayout.LayoutParams(0,dp(52),1)); root.addView(row);
+        camera.setOnClickListener(v->takePhoto()); album.setOnClickListener(v->pickImage());
+        preview=new ImageView(this); preview.setAdjustViewBounds(true); preview.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        LinearLayout.LayoutParams pp=new LinearLayout.LayoutParams(-1,dp(230)); pp.topMargin=dp(12); root.addView(preview,pp);
+        recognizeBtn=button("开始识别文字"); recognizeBtn.setEnabled(false); root.addView(recognizeBtn);
+        status=text("请先拍照或从相册选择图片。",13); status.setPadding(0,dp(10),0,dp(8)); root.addView(status);
+        TextView label=text("识别结果（可修改、校对）",17); label.setTypeface(null,1); label.setPadding(0,dp(14),0,dp(8)); root.addView(label);
+        editor=new EditText(this); editor.setGravity(Gravity.TOP|Gravity.LEFT); editor.setMinLines(10); editor.setTextSize(15);
+        editor.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_MULTI_LINE|InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        editor.setPadding(dp(12),dp(12),dp(12),dp(12)); editor.setBackgroundColor(Color.WHITE); root.addView(editor,new LinearLayout.LayoutParams(-1,-2));
+        exportBtn=button("导出 Word（.docx）"); root.addView(exportBtn);
+        exportBtn.setOnClickListener(v->saveDocx());
+        recognizeBtn.setOnClickListener(v->recognize());
+        TextView note=text("提示：识别需要首次下载中文识别模型；图片只在本机处理。复杂表格请核对识别结果。",12);
+        note.setTextColor(Color.GRAY); note.setPadding(0,dp(12),0,0); root.addView(note);
+    }
+
+    private void pickImage(){
+        Intent i=new Intent(Intent.ACTION_GET_CONTENT); i.setType("image/*"); startActivityForResult(Intent.createChooser(i,"选择图片"),PICK_IMAGE);
+    }
+    private void takePhoto(){
+        try{
+            String name="IMG_"+System.currentTimeMillis()+".jpg";
+            ContentValues values=new ContentValues(); values.put(MediaStore.Images.Media.DISPLAY_NAME,name); values.put(MediaStore.Images.Media.MIME_TYPE,"image/jpeg");
+            cameraUri=getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI,values);
+            Intent i=new Intent(MediaStore.ACTION_IMAGE_CAPTURE); i.putExtra(MediaStore.EXTRA_OUTPUT,cameraUri); startActivityForResult(i,TAKE_PHOTO);
+        }catch(Exception e){ status.setText("无法启动相机："+e.getMessage()); }
+    }
+    @Override protected void onActivityResult(int requestCode,int resultCode,Intent data){
+        super.onActivityResult(requestCode,resultCode,data);
+        if(resultCode!=RESULT_OK)return;
+        if(requestCode==PICK_IMAGE && data!=null) selectedImage=data.getData();
+        if(requestCode==TAKE_PHOTO) selectedImage=cameraUri;
+        if(selectedImage!=null){
+            try{ preview.setImageURI(selectedImage); recognizeBtn.setEnabled(true); status.setText("图片已载入，可以开始识别。"); }
+            catch(Exception e){ status.setText("图片读取失败："+e.getMessage()); }
+        }
+    }
+
+    private void recognize(){
+        if(selectedImage==null)return;
+        recognizeBtn.setEnabled(false); status.setText("正在识别，请稍候…");
+        try{
+            InputImage image=InputImage.fromFilePath(this,selectedImage);
+            recognizer.process(image).addOnSuccessListener(result->{
+                StringBuilder out=new StringBuilder();
+                for(Text.TextBlock block:result.getTextBlocks()){
+                    for(Text.Line line:block.getLines()){
+                        if(out.length()>0)out.append('\n');
+                        out.append(line.getText());
+                    }
+                    out.append("\n");
+                }
+                editor.setText(out.toString().trim());
+                status.setText("识别完成，共识别 "+result.getTextBlocks().size()+" 个文本区域。请校对后导出。");
+                recognizeBtn.setEnabled(true);
+            }).addOnFailureListener(e->{status.setText("识别失败："+e.getMessage()); recognizeBtn.setEnabled(true);});
+        }catch(Exception e){status.setText("无法读取图片："+e.getMessage()); recognizeBtn.setEnabled(true);}
+    }
+
+    private void saveDocx(){
+        if(editor.getText().toString().trim().isEmpty()){ status.setText("没有识别内容，请先识别或输入文字。"); return; }
+        String stamp=new SimpleDateFormat("yyyyMMdd_HHmm",Locale.CHINA).format(new Date());
+        Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT); i.addCategory(Intent.CATEGORY_OPENABLE);
+        i.setType("application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+        i.putExtra(Intent.EXTRA_TITLE,"图片识别结果_"+stamp+".docx"); startActivityForResult(i,SAVE_DOCX);
+    }
+    private String esc(String s){return s.replace("&","&amp;").replace("<","&lt;").replace(">","&gt;").replace("\"","&quot;").replace("'","&apos;");}
+    private byte[] makeDocx(String content)throws Exception{
+        StringBuilder body=new StringBuilder();
+        for(String line:content.split("\\r?\\n",-1)){
+            body.append("<w:p><w:pPr><w:spacing w:after=\"100\" w:line=\"360\"/></w:pPr><w:r><w:rPr><w:rFonts w:eastAsia=\"宋体\"/></w:rPr><w:t xml:space=\"preserve\">")
+                .append(esc(line)).append("</w:t></w:r></w:p>");
+        }
+        String xml="<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:body>"+body+
+            "<w:sectPr><w:pgSz w:w=\"11906\" w:h=\"16838\"/><w:pgMar w:top=\"1200\" w:right=\"1200\" w:bottom=\"1200\" w:left=\"1200\"/></w:sectPr></w:body></w:document>";
+        ByteArrayOutputStream bytes=new ByteArrayOutputStream(); ZipOutputStream z=new ZipOutputStream(bytes);
+        put(z,"[Content_Types].xml","<?xml version=\"1.0\" encoding=\"UTF-8\"?><Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\"><Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/><Default Extension=\"xml\" ContentType=\"application/xml\"/><Override PartName=\"/word/document.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml\"/></Types>");
+        put(z,"_rels/.rels","<?xml version=\"1.0\" encoding=\"UTF-8\"?><Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" Target=\"word/document.xml\"/></Relationships>");
+        put(z,"word/document.xml",xml); z.close(); return bytes.toByteArray();
+    }
+    private void put(ZipOutputStream z,String n,String s)throws Exception{z.putNextEntry(new ZipEntry(n));z.write(s.getBytes("UTF-8"));z.closeEntry();}
+
+    @Override protected void onActivityResult(int requestCode,int resultCode,Intent data,boolean unused){ super.onActivityResult(requestCode,resultCode,data); }
+}
