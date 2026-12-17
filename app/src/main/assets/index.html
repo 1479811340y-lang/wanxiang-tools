@@ -141,7 +141,7 @@ function deleteRecord(id){const r=savedRecords.find(x=>x.id===id);if(!r||!confir
 function collectRecordFields(r){
  const root=document.getElementById('form-'+r.type), data=r.data||{}, out=[];
  root.querySelectorAll('input[data-k],textarea[data-k]').forEach(el=>{const val=data[el.dataset.k];if(val===undefined||String(val).trim()==='')return;let label=el.closest('.form-group')?.querySelector('label')?.textContent||el.closest('.issue-item')?.querySelector('.issue-name')?.textContent||el.placeholder||el.dataset.k;out.push({label:String(label).trim(),value:String(val)})});
- root.querySelectorAll('[data-radio],[data-check]').forEach(g=>{const k=g.dataset.radio||g.dataset.check;const val=data[k];if(!val||(Array.isArray(val)&&!val.length))return;let label=g.closest('.form-group')?.querySelector(':scope > label')?.textContent||g.closest('.issue-item')?.querySelector('.issue-name')?.textContent||g.previousElementSibling?.textContent||k;out.push({label:String(label).trim(),value:Array.isArray(val)?val.join('、'):String(val)})});
+ root.querySelectorAll('[data-radio],[data-check]').forEach(g=>{const k=g.dataset.radio||g.dataset.check;const options=Array.from(g.querySelectorAll('input[type="checkbox"]'));if(!options.length)return;let label=g.closest('.form-group')?.querySelector(':scope > label')?.textContent||g.closest('.issue-item')?.querySelector('.issue-name')?.textContent||g.previousElementSibling?.textContent||k;const value=options.map(cb=>(cb.checked?'☑ ':'☐ ')+cb.value).join('　');out.push({label:String(label).trim(),value})});
  return out;
 }
 function exportOneRecord(id){const r=savedRecords.find(x=>x.id===id);if(r)sendRecordsToWord([r])}
