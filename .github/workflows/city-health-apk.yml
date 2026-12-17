@@ -1,0 +1,28 @@
+name: Build City Health APK
+on:
+  push:
+    paths:
+      - 'city-health-apk/**'
+      - '.github/workflows/city-health-apk.yml'
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build APK
+        run: gradle --no-daemon assembleDebug
+        working-directory: city-health-apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 涟水县城市体检填报APK
+          path: city-health-apk/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
