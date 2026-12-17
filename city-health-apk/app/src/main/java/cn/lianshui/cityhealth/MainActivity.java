@@ -1,5 +1,5 @@
 package cn.lianshui.cityhealth;
-import android.app.*;import android.os.*;import android.webkit.*;import android.content.*;import android.net.Uri;import java.io.*;import java.util.Base64;import java.util.zip.GZIPInputStream;
+import android.app.*;import android.widget.Toast;import android.os.*;import android.webkit.*;import android.content.*;import android.net.Uri;import java.io.*;import java.util.Base64;import java.util.zip.GZIPInputStream;
 public class MainActivity extends Activity{
  WebView web; byte[] pending; String pendingName="export.doc";
  static final int SAVE=71,OPEN=72;
@@ -8,6 +8,6 @@ public class MainActivity extends Activity{
  @JavascriptInterface public void saveFile(String name,String data){try{pending=Base64.getDecoder().decode(data);pendingName=name;runOnUiThread(()->{Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT);i.addCategory(Intent.CATEGORY_OPENABLE);i.setType(name.endsWith(".json")?"application/json":"application/msword");i.putExtra(Intent.EXTRA_TITLE,name);startActivityForResult(i,SAVE);});}catch(Exception e){runOnUiThread(()->Toast.makeText(MainActivity.this,"文件生成失败",Toast.LENGTH_LONG).show());}}
  @JavascriptInterface public void pickBackup(){runOnUiThread(()->{Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.addCategory(Intent.CATEGORY_OPENABLE);i.setType("application/json");startActivityForResult(i,OPEN);});}
  }
- protected void onActivityResult(int r,int c,Intent d){super.onActivityResult(r,c,d);if(c!=RESULT_OK||d==null)return;try{if(r==SAVE&&pending!=null){OutputStream o=getContentResolver().openOutputStream(d.getData());o.write(pending);o.close();pending=null;Toast.makeText(this,"文件已保存",Toast.LENGTH_LONG).show();}else if(r==OPEN){InputStream in=getContentResolver().openInputStream(d.getData());ByteArrayOutputStream o=new ByteArrayOutputStream();byte[] b=new byte[8192];int n;while((n=in.read(b))>0)o.write(b,0,n);String s=Base64.encodeToString(o.toByteArray(),Base64.NO_WRAP);web.evaluateJavascript("window.onBackupPicked('"+s+"')",null);}}catch(Exception e){Toast.makeText(this,"文件操作失败："+e.getMessage(),Toast.LENGTH_LONG).show();}}
+ protected void onActivityResult(int r,int c,Intent d){super.onActivityResult(r,c,d);if(c!=RESULT_OK||d==null)return;try{if(r==SAVE&&pending!=null){OutputStream o=getContentResolver().openOutputStream(d.getData());o.write(pending);o.close();pending=null;Toast.makeText(this,"文件已保存",Toast.LENGTH_LONG).show();}else if(r==OPEN){InputStream in=getContentResolver().openInputStream(d.getData());ByteArrayOutputStream o=new ByteArrayOutputStream();byte[] b=new byte[8192];int n;while((n=in.read(b))>0)o.write(b,0,n);String s=android.util.Base64.encodeToString(o.toByteArray(),android.util.Base64.NO_WRAP);web.evaluateJavascript("window.onBackupPicked('"+s+"')",null);}}catch(Exception e){Toast.makeText(this,"文件操作失败："+e.getMessage(),Toast.LENGTH_LONG).show();}}
  @Override public void onBackPressed(){if(web.canGoBack())web.goBack();else super.onBackPressed();}
 }
