@@ -147,7 +147,7 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#ffffffef;border-top:1p
 <div class="actions">
 <button class="btn secondary" onclick="exportSelected()">导出勾选记录（可合并 Word）</button>
 <button class="btn secondary" onclick="selectAll(true)">全选</button>
-<button class="btn secondary" onclick="selectAll(false)">取消全选</button>
+<button class="btn secondary" onclick="selectAll(false)">取消全选</button><button class="btn secondary" onclick="backupRecords()">备份记录</button><button class="btn secondary" onclick="document.getElementById(&quot;backupFile&quot;).click()">恢复备份</button><input id="backupFile" type="file" accept="application/json,.json" hidden onchange="restoreRecords(event)">
 </div>
 <div id="records"><div class="empty">暂无记录。填写一份调查表后，点击“保存本份记录”。</div></div>
 </section>
@@ -162,7 +162,7 @@ let currentType='住宅小区调查表', editingId=null;
 const $=id=>document.getElementById(id);
 function switchType(t){currentType=t;$('formTitle').textContent=t;$('tab-home').classList.toggle('active',t==='住宅小区调查表');$('tab-community').classList.toggle('active',t==='社区调查表');$('housing').hidden=t!=='住宅小区调查表';$('communityForm').hidden=t!=='社区调查表';}
 function getRecords(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}}
-function setRecords(a){localStorage.setItem(KEY,JSON.stringify(a))}
+function setRecords(a){try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){alert('本机存储空间不足，请先备份记录。');throw e}}
 function formData(){
  let d={type:currentType,fields:{}};
  document.querySelectorAll('main input,main textarea,main select').forEach(el=>{
@@ -209,6 +209,8 @@ function renderRecords(){
  const a=getRecords();if(!a.length){$('records').innerHTML='<div class="empty">暂无记录。填写一份调查表后，点击“保存本份记录”。</div>';return}
  $('records').innerHTML=a.map(d=>`<div class="record"><input class="record-select" type="checkbox" value="${esc(d.id)}"><div class="meta"><b>${esc(d.fields['#estate']||d.fields['#community']||'未命名记录')}</b><div class="muted">${esc(d.type)} · ${esc(d.fields['#date']||'未填写日期')} · ${esc(d.fields['#street']||'')}</div><div class="actions"><button class="btn secondary" onclick="editRecord('${esc(d.id)}')">修改</button><button class="btn danger" onclick="deleteRecord('${esc(d.id)}')">删除</button></div></div></div>`).join('');
 }
+function backupRecords(){const blob=new Blob([JSON.stringify(getRecords(),null,2)],{type:'application/json;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='涟水县2027年度城市体检调查记录备份.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}
+function restoreRecords(event){const file=event.target.files&&event.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);if(!Array.isArray(data))throw new Error();if(!confirm('恢复备份将覆盖本机当前记录，确定继续吗？'))return;setRecords(data);renderRecords();alert('备份恢复成功。')}catch(e){alert('备份文件无效，无法恢复。')}finally{event.target.value=''}};reader.readAsText(file)}
 function exportSelected(){
  const ids=[...document.querySelectorAll('.record-select:checked')].map(x=>x.value);
  if(!ids.length){alert('请先勾选需要导出的记录。');return}
