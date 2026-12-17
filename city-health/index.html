@@ -1,2 +1,223 @@
 <!doctype html>
-/mnt/data/files/涟水县2027年度城市体检调查填报.txt
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>涟水县2027年度城市体检调查填报</title>
+<style>
+:root{--blue:#1769aa;--bg:#f3f6fa;--line:#dce3eb;--text:#1f2937}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+header{background:#145b96;color:white;padding:18px 16px 14px;position:sticky;top:0;z-index:5;box-shadow:0 2px 8px #0002}
+h1{font-size:19px;margin:0 0 10px}.tabs{display:flex;gap:8px}.tabs button{flex:1;border:1px solid #ffffff80;background:#ffffff18;color:white;padding:10px;border-radius:9px;font-size:15px}.tabs button.active{background:white;color:#145b96;font-weight:700}
+main{max-width:900px;margin:auto;padding:14px 12px 110px}.panel,.section,.record{background:white;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+h2{font-size:17px;margin:0 0 12px;color:#174f7d}h3{font-size:15px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.field{min-width:0}.field.full{grid-column:1/-1}label{display:block;font-size:14px;color:#4b5563;margin-bottom:5px}
+input[type=text],input[type=number],input[type=date],textarea,select{width:100%;min-height:43px;border:1px solid #cbd5e1;border-radius:8px;padding:9px 10px;background:white;font:inherit;color:var(--text)}
+textarea{min-height:76px;resize:vertical}.checks{display:flex;flex-wrap:wrap;gap:8px 14px}
+.check{display:flex;align-items:center;gap:6px;font-size:14px;min-height:32px}.check input{width:19px;height:19px;accent-color:var(--blue)}
+.sub{border-top:1px dashed var(--line);padding-top:12px;margin-top:12px}.sub:first-child{border:0;padding:0;margin:0}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.btn{border:0;border-radius:9px;padding:11px 14px;font-size:15px;background:var(--blue);color:white}.btn.secondary{background:#e7eef6;color:#174f7d}.btn.danger{background:#b42318}.btn:disabled{opacity:.45}
+.records{margin-top:14px}.record{display:flex;gap:10px;align-items:flex-start}.record input{width:20px;height:20px;margin-top:4px}.record .meta{flex:1;min-width:0}.muted{color:#64748b;font-size:13px}.empty{padding:20px;text-align:center;color:#64748b;background:white;border-radius:10px}
+footer{position:fixed;bottom:0;left:0;right:0;background:#ffffffef;border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center;z-index:4}footer button{max-width:260px;flex:1}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.field.full{grid-column:auto}main{padding:10px 9px 120px}header{padding:14px 12px}}
+@media print{header,footer,.actions,.records{display:none!important}body{background:white}.panel,.section{break-inside:avoid;border:0}}
+</style>
+</head>
+<body>
+<header>
+<h1>涟水县2027年度城市体检调查填报</h1>
+<div class="tabs">
+<button id="tab-home" class="active" onclick="switchType('住宅小区调查表')">住宅小区调查表</button>
+<button id="tab-community" onclick="switchType('社区调查表')">社区调查表</button>
+</div>
+</header>
+<main>
+<div class="panel">
+<h2 id="formTitle">住宅小区调查表</h2>
+<div class="grid">
+<div class="field"><label>调查日期</label><input id="date" type="date"></div>
+<div class="field"><label>街道</label><input id="street" type="text" placeholder="填写街道名称"></div>
+<div class="field"><label>社区</label><input id="community" type="text" placeholder="填写社区名称"></div>
+<div class="field"><label>小区名称</label><input id="estate" type="text" placeholder="填写小区名称"></div>
+<div class="field"><label>建筑面积（㎡）</label><input id="area" type="number" min="0" step="0.01" placeholder="例如：2890"></div>
+<div class="field"><label>调查对象/位置补充</label><input id="location" type="text" placeholder="可填写楼栋、片区等"></div>
+</div>
+</div>
+
+<div id="housing">
+<section class="section">
+<h2>第一部分 小区基本信息及配套设施</h2>
+<div class="sub">
+<h3>建筑面积是否达标</h3>
+<div class="checks">
+<label class="check"><input type="radio" name="areaStatus" value="达标">达标</label>
+<label class="check"><input type="radio" name="areaStatus" value="不达标">不达标</label>
+</div>
+<div class="grid" style="margin-top:8px">
+<div class="field"><label>判定标准/备注</label><input type="text" name="areaNote" placeholder="例如：建筑面积大于2200㎡"></div>
+<div class="field"><label>是否涉及关停</label><div class="checks"><label class="check"><input type="checkbox" name="areaClose" value="建筑面积不达标按要求关停">建筑面积不达标按要求关停</label></div></div>
+</div>
+</div>
+<div class="sub">
+<h3>幼儿园及教育服务</h3>
+<div class="checks">
+<label class="check"><input type="checkbox" name="edu" value="普惠服务不足">普惠服务不足</label>
+<label class="check"><input type="checkbox" name="edu" value="幼儿园关停">幼儿园关停</label>
+</div>
+<div class="grid" style="margin-top:8px">
+<div class="field"><label>学位情况</label><div class="checks"><label class="check"><input type="radio" name="school" value="学位充足">充足</label><label class="check"><input type="radio" name="school" value="学位不足">不足</label></div></div>
+<div class="field"><label>学位缺口（个）</label><input type="number" name="schoolGap" min="0" placeholder="填写数量"></div>
+</div>
+</div>
+<div class="sub">
+<h3>养老服务及床位</h3>
+<div class="checks">
+<label class="check"><input type="radio" name="bed" value="床位充足">床位充足</label>
+<label class="check"><input type="radio" name="bed" value="床位不足">床位不足</label>
+</div>
+<div class="grid" style="margin-top:8px"><div class="field"><label>床位缺口（个）</label><input type="number" name="bedGap" min="0" placeholder="填写数量"></div></div>
+</div>
+<div class="sub">
+<h3>公共设施及其他问题</h3>
+<div class="checks">
+<label class="check"><input type="checkbox" name="publicIssue" value="占用消防通道">占用消防通道</label>
+<label class="check"><input type="checkbox" name="publicIssue" value="其他问题">其他问题</label>
+</div>
+<div class="field" style="margin-top:8px"><label>问题具体描述</label><textarea name="publicNote" placeholder="填写问题详情"></textarea></div>
+</div>
+</section>
+
+<section class="section">
+<h2>第二部分 设施设备及安全问题</h2>
+<div class="sub">
+<h3>设施缺口情况</h3>
+<div class="checks">
+<label class="check"><input type="radio" name="facility" value="充足">充足</label>
+<label class="check"><input type="radio" name="facility" value="不足">不足</label>
+</div>
+<div class="field" style="margin-top:8px"><label>缺口数量</label><input type="number" name="facilityGap" min="0" placeholder="填写数量"></div>
+</div>
+<div class="sub">
+<h3>电梯问题</h3>
+<div class="checks">
+<label class="check"><input type="checkbox" name="lift" value="安装困难">安装困难</label>
+<label class="check"><input type="checkbox" name="lift" value="使用不便">使用不便</label>
+<label class="check"><input type="checkbox" name="lift" value="维护不及时">维护不及时</label>
+</div>
+<div class="field" style="margin-top:8px"><label>涉及小区/楼栋及问题说明</label><textarea name="liftNote" placeholder="填写涉及小区、楼栋和具体情况"></textarea></div>
+</div>
+<div class="sub">
+<h3>配建情况</h3>
+<div class="checks">
+<label class="check"><input type="radio" name="build" value="未配建">未配建</label>
+<label class="check"><input type="radio" name="build" value="已配建但数量不足">已配建但数量不足</label>
+<label class="check"><input type="radio" name="build" value="数量充足">数量充足</label>
+</div>
+<div class="field" style="margin-top:8px"><label>涉及小区及缺口说明</label><textarea name="buildNote" placeholder="填写涉及小区、数量等"></textarea></div>
+</div>
+<div class="sub">
+<h3>电动自行车充电及消防安全</h3>
+<div class="checks">
+<label class="check"><input type="checkbox" name="fire" value="私拉电线充电">私拉电线充电</label>
+<label class="check"><input type="checkbox" name="fire" value="消防安全管理不到位">消防安全管理不到位</label>
+</div>
+<div class="field" style="margin-top:8px"><label>涉及小区及具体问题</label><textarea name="fireNote" placeholder="填写涉及小区和问题详情"></textarea></div>
+</div>
+</section>
+</div>
+
+<div id="communityForm" hidden>
+<section class="section">
+<h2>社区调查表</h2>
+<p class="muted">社区调查表独立填写、保存。当前先提供已确认的通用信息及问题记录栏；未找回的原始指标不擅自补造。</p>
+<div class="field"><label>社区基本情况</label><textarea name="communityBasic" placeholder="填写社区基本情况"></textarea></div>
+<div class="field" style="margin-top:10px"><label>公共服务及配套设施问题</label><textarea name="communityService" placeholder="填写服务设施、学位、养老床位等情况"></textarea></div>
+<div class="field" style="margin-top:10px"><label>公共安全及环境问题</label><textarea name="communitySafety" placeholder="填写消防通道、充电安全等情况"></textarea></div>
+<div class="field" style="margin-top:10px"><label>其他问题及建议</label><textarea name="communityOther" placeholder="填写其他问题、整改建议"></textarea></div>
+</section>
+</div>
+
+<div class="actions">
+<button class="btn" onclick="saveRecord()">保存本份记录</button>
+<button class="btn secondary" onclick="resetForm()">清空当前表单</button>
+</div>
+<section class="panel records">
+<h2>已保存的调查记录</h2>
+<div class="actions">
+<button class="btn secondary" onclick="exportSelected()">导出勾选记录（可合并 Word）</button>
+<button class="btn secondary" onclick="selectAll(true)">全选</button>
+<button class="btn secondary" onclick="selectAll(false)">取消全选</button>
+</div>
+<div id="records"><div class="empty">暂无记录。填写一份调查表后，点击“保存本份记录”。</div></div>
+</section>
+</main>
+<footer>
+<button class="btn secondary" onclick="window.scrollTo({top:0,behavior:'smooth'})">返回顶部</button>
+<button class="btn" onclick="saveRecord()">保存本份记录</button>
+</footer>
+<script>
+const KEY='lsx_city_health_2027_records_v1';
+let currentType='住宅小区调查表', editingId=null;
+const $=id=>document.getElementById(id);
+function switchType(t){currentType=t;$('formTitle').textContent=t;$('tab-home').classList.toggle('active',t==='住宅小区调查表');$('tab-community').classList.toggle('active',t==='社区调查表');$('housing').hidden=t!=='住宅小区调查表';$('communityForm').hidden=t!=='社区调查表';}
+function getRecords(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}}
+function setRecords(a){localStorage.setItem(KEY,JSON.stringify(a))}
+function formData(){
+ let d={type:currentType,fields:{}};
+ document.querySelectorAll('main input,main textarea,main select').forEach(el=>{
+  if(el.type==='checkbox'||el.type==='radio'){if(el.checked){(d.fields[el.name]??=[]).push(el.value)}}
+  else if(el.id && ['date','street','community','estate','area','location'].includes(el.id)){d.fields['#'+el.id]=el.value}
+  else if(el.name){d.fields[el.name]=el.value}
+ });
+ return d;
+}
+function loadData(d){
+ resetForm(false);currentType=d.type;switchType(currentType);
+ for(const [k,v] of Object.entries(d.fields||{})){
+  if(k.startsWith('#')){const el=$(k.slice(1));if(el)el.value=v;continue}
+  const els=[...document.querySelectorAll('[name="'+CSS.escape(k)+'"]')];
+  els.forEach(el=>{if(el.type==='checkbox'||el.type==='radio')el.checked=(v||[]).includes(el.value);else el.value=v??''});
+ }
+}
+function saveRecord(){
+ const d=formData();d.id=editingId||('r'+Date.now());d.updatedAt=new Date().toISOString();
+ if(!d.fields['#estate']&&!d.fields['#community']){alert('请至少填写小区名称或社区名称。');return}
+ const a=getRecords(),i=a.findIndex(x=>x.id===d.id);if(i>=0)a[i]=d;else a.unshift(d);
+ setRecords(a);editingId=null;renderRecords();alert('保存成功！');
+}
+function resetForm(clearEdit=true){
+ document.querySelectorAll('main input,main textarea,main select').forEach(el=>{if(el.type==='checkbox'||el.type==='radio')el.checked=false;else el.value=''});
+ $('date').value=new Date().toISOString().slice(0,10);
+ if(clearEdit)editingId=null;
+}
+function editRecord(id){const d=getRecords().find(x=>x.id===id);if(!d)return;editingId=id;loadData(d);window.scrollTo({top:0,behavior:'smooth'});}
+function deleteRecord(id){if(!confirm('确定删除这份记录？'))return;setRecords(getRecords().filter(x=>x.id!==id));renderRecords()}
+function selectAll(v){document.querySelectorAll('.record-select').forEach(x=>x.checked=v)}
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function pretty(d){
+ const labels={'#date':'调查日期','#street':'街道','#community':'社区','#estate':'小区名称','#area':'建筑面积（㎡）','#location':'调查对象/位置补充'};
+ let out=`<h2>${esc(d.type)}</h2><table>`;
+ for(const [k,v] of Object.entries(d.fields||{})){
+  const label=labels[k]||k;
+  const val=Array.isArray(v)?v.join('、'):v;
+  if(val!==''&&val!=null)out+=`<tr><th>${esc(label)}</th><td>${esc(val).replace(/\n/g,'<br>')}</td></tr>`;
+ }
+ return out+'</table>';
+}
+function renderRecords(){
+ const a=getRecords();if(!a.length){$('records').innerHTML='<div class="empty">暂无记录。填写一份调查表后，点击“保存本份记录”。</div>';return}
+ $('records').innerHTML=a.map(d=>`<div class="record"><input class="record-select" type="checkbox" value="${esc(d.id)}"><div class="meta"><b>${esc(d.fields['#estate']||d.fields['#community']||'未命名记录')}</b><div class="muted">${esc(d.type)} · ${esc(d.fields['#date']||'未填写日期')} · ${esc(d.fields['#street']||'')}</div><div class="actions"><button class="btn secondary" onclick="editRecord('${esc(d.id)}')">修改</button><button class="btn danger" onclick="deleteRecord('${esc(d.id)}')">删除</button></div></div></div>`).join('');
+}
+function exportSelected(){
+ const ids=[...document.querySelectorAll('.record-select:checked')].map(x=>x.value);
+ if(!ids.length){alert('请先勾选需要导出的记录。');return}
+ const a=getRecords().filter(x=>ids.includes(x.id));
+ const body=a.map(d=>`<article>${pretty(d)}</article>`).join('<div style="page-break-after:always"></div>');
+ const doc=`<!doctype html><html><head><meta charset="utf-8"><style>body{font-family:SimSun,"宋体",serif;font-size:12pt}h2{text-align:center;font-size:18pt}table{width:100%;border-collapse:collapse;margin:12px 0}th,td{border:1px solid #555;padding:7px;text-align:left;vertical-align:top}th{width:28%;background:#f2f2f2}article{page-break-inside:avoid}</style></head><body><h1 style="text-align:center">涟水县2027年度城市体检调查记录</h1>${body}</body></html>`;
+ const blob=new Blob(['\ufeff',doc],{type:'application/msword'}),url=URL.createObjectURL(blob),link=document.createElement('a');
+ link.href=url;link.download='涟水县2027年度城市体检调查记录.doc';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+$('date').value=new Date().toISOString().slice(0,10);renderRecords();
+</script>
+</body></html>
